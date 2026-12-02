@@ -111,6 +111,17 @@ src/Presentation/
 
 ### Décision : la ressource est la réponse — pas d'Output DTO (2026-12-02)
 
+C'est le patron que recommande la documentation d'API Platform 4, **« DTO as a Resource »**
+(*Using Data Transfer Objects*) : la classe marquée `#[ApiResource]` **est** le DTO, et devient le
+contrat de l'API. Les *General Design Considerations* la décrivent comme un POPO qui porte la **forme
+publique** de l'endpoint (approche *design-first*), sans lien avec la persistance, hydratée par un
+**state provider** et lue par un **state processor**, et dont API Platform tire la documentation
+OpenAPI. C'est déjà ce qui découple ici le contrat HTTP du modèle interne. Les `input:` / `output:` y
+sont des options pour une opération qui s'écarte de cette forme. L'exemple de la doc (`GetCollection`
+avec `output: BookCollection::class`) repose sur `stateOptions` et l'ObjectMapper vers une entité
+Doctrine, ce qui ne correspond à aucun des deux services. Un Output n'est donc pas « la façon propre »
+de contrôler ce qui sort : les groupes de la ressource le font, sans perdre ce que la ressource apporte.
+
 La classe `#[ApiResource]` porte la forme de l'item **et** de la collection ; les groupes, posés par
 `AutoGroup` (`{shortName}:item:read`, `{shortName}:col:read`…), font la différence. Une classe d'Output
 n'existe que pour un objet imbriqué qui n'est pas une ressource (`CartLineOutput`).
