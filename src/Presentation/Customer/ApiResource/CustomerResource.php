@@ -75,7 +75,7 @@ final class CustomerResource
     #[Groups(['shop_customer:read'])]
     public string $id;
 
-    #[Groups(['shop_customer:read', 'shop_customer:write'])]
+    #[Groups(['shop_customer:read'])]
     public string $userAccountId;
 
     #[Groups(['shop_customer:read'])]

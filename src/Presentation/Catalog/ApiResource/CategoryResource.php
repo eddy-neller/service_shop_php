@@ -140,10 +140,10 @@ final class CategoryResource
     #[Groups(['shop_category:read', 'shop_product:read'])]
     public string $id;
 
-    #[Groups(['shop_category:read', 'shop_category:write', 'shop_product:read'])]
+    #[Groups(['shop_category:read', 'shop_product:read'])]
     public string $title;
 
-    #[Groups(['shop_category:item:read', 'shop_category:write'])]
+    #[Groups(['shop_category:item:read'])]
     public ?string $description = null;
 
     #[Groups(['shop_category:read', 'shop_product:item:read'])]
@@ -152,7 +152,7 @@ final class CategoryResource
     #[Groups(['shop_category:read'])]
     public string $slug;
 
-    #[Groups(['shop_category:item:read', 'shop_category:write'])]
+    #[Groups(['shop_category:item:read'])]
     #[MaxDepth(1)]
     public ?self $parent = null;
 

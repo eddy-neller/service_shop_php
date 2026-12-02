@@ -171,16 +171,16 @@ final class ProductResource
     #[Groups(['shop_product:read'])]
     public string $id;
 
-    #[Groups(['shop_product:read', 'shop_product:write'])]
+    #[Groups(['shop_product:read'])]
     public string $title;
 
-    #[Groups(['shop_product:item:read', 'shop_product:write'])]
+    #[Groups(['shop_product:item:read'])]
     public string $subtitle;
 
-    #[Groups(['shop_product:item:read', 'shop_product:write'])]
+    #[Groups(['shop_product:item:read'])]
     public string $description;
 
-    #[Groups(['shop_product:read', 'shop_product:write'])]
+    #[Groups(['shop_product:read'])]
     public float $price;
 
     #[Groups(['shop_product:read'])]
@@ -190,7 +190,7 @@ final class ProductResource
     public ?string $imageUrl = null;
 
     #[ApiProperty(security: "is_granted('ROLE_ADMIN')")]
-    #[Groups(['shop_product:read', 'shop_product:write'])]
+    #[Groups(['shop_product:read'])]
     public CategoryResource $category;
 
     #[Groups(['shop_product:read'])]

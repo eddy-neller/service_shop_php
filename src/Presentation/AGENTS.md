@@ -104,6 +104,11 @@ src/Presentation/
   ressource (ex. `ProductResource::$category`). Pas de groupe `{shortName}:admin` : `AdminGroup`, qui
   l'ajoutait, a été retiré, aucune propriété ne le portant plus.
 - Ne pas créer de groupes ad-hoc non liés au `shortName`/opération.
+- Les groupes `:read` vivent sur les ressources, les groupes `:write` sur les Inputs **seulement**. Un
+  groupe d'écriture posé sur une ressource référencée par IRI dans un Input (`CategoryResource`) rend
+  la relation embarquable (`writableLink`) : `{"parent": {"id": …}}` était accepté à côté de l'IRI, et
+  un objet sans `id` répondait 500.
+
 ---
 
 ## Uploads & fichiers (multipart)
