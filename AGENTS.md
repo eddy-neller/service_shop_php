@@ -714,6 +714,8 @@ C=$(reads); echo "miss=$((B-A)) hit=$((C-B))"   # miss > 0, hit = 0
 
 ## Prochains jalons
 
+> Correctifs et decisions en attente, par priorite : [`docs/backlog.md`](docs/backlog.md).
+
 - **Jalon 3, etape A — fait.** `Customer` et `Cart` sont ici, adresses embarquees, verrou optimiste,
   Domain Events.
 - **Jalon 3, etape B — moitie consommateur faite.** Le protocole est tranche : **chorégraphie par
