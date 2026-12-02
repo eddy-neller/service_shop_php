@@ -2,11 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Presentation\Ordering\ApiResource;
+namespace App\Presentation\Ordering\Dto\Cart;
 
 use Symfony\Component\Serializer\Attribute\Groups;
 
-final class CartLineResource
+/**
+ * One line of the cart, nested in `CartResource`. Not an API resource: it has no route of its own.
+ */
+final class CartLineOutput
 {
     #[Groups(['shop_cart:read'])]
     public string $id;

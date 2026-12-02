@@ -6,8 +6,8 @@ namespace App\Presentation\Ordering\Presenter;
 
 use App\Application\Catalog\Port\ProductImageUrlResolverInterface;
 use App\Application\Ordering\ReadModel\CartItem;
-use App\Presentation\Ordering\ApiResource\CartLineResource;
 use App\Presentation\Ordering\ApiResource\CartResource;
+use App\Presentation\Ordering\Dto\Cart\CartLineOutput;
 
 final readonly class CartResourcePresenter
 {
@@ -27,7 +27,7 @@ final readonly class CartResourcePresenter
         $resource->updatedAt = $cart->updatedAt;
 
         foreach ($cart->items as $item) {
-            $line = new CartLineResource();
+            $line = new CartLineOutput();
             $line->id = $item->id;
             $line->productId = $item->productId;
             $line->productTitle = $item->productTitle;

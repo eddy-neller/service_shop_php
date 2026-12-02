@@ -109,6 +109,33 @@ src/Presentation/
   la relation embarquable (`writableLink`) : `{"parent": {"id": …}}` était accepté à côté de l'IRI, et
   un objet sans `id` répondait 500.
 
+### Décision : la ressource est la réponse — pas d'Output DTO (2026-12-02)
+
+La classe `#[ApiResource]` porte la forme de l'item **et** de la collection ; les groupes, posés par
+`AutoGroup` (`{shortName}:item:read`, `{shortName}:col:read`…), font la différence. Une classe d'Output
+n'existe que pour un objet imbriqué qui n'est pas une ressource (`CartLineOutput`).
+
+Des Output DTO pour les réponses (`output:` sur les opérations) ont été essayés en trois variantes, puis
+abandonnés. **Ne pas reproposer cette migration**, même limitée aux collections, sans répondre d'abord
+à chacun de ces points :
+
+- **`Cache-Tags`.** API Platform ne tire ces en-têtes que des ressources qu'il sérialise. Un Output n'en
+  porte aucun : un item servi par un Output n'est plus purgé par les BAN de Varnish (24 h de cache). Les
+  contournements essayés — tags déclarés à la main dans les providers, attribut sur l'Output + `TagCollector`
+  — ont été refusés : du code à maintenir pour retrouver ce qu'API Platform fait seul.
+- **Collections.** Avec un Output, elles perdent le tag de chacun de leurs éléments et ne sont plus
+  purgées que parce que `CatalogHttpCacheTags` vise toujours l'IRI des collections — un invariant
+  implicite que rien ne teste.
+- **IRI aléatoires.** API Platform donne à chaque Output une IRI skolem (`/.well-known/genid/…`) qu'il
+  ajoute à `Cache-Tags` : l'en-tête grossit jusqu'au 502 de nginx, sauf à remplacer son collecteur de
+  tags (`api_platform.http_cache.tag_collector`), point d'extension couplé à ses internes.
+- **Sécurité.** `#[ApiProperty(security)]` ne s'applique pas à un Output : la règle « réservé aux
+  admins » part dans le code des providers, et se retrouve écrite deux fois (item, collection).
+- **IRI dans un Input.** API Platform résout `parent` / `category` par le provider du GET et exige une
+  `CategoryResource` en retour : un provider qui renvoie un Output casse la résolution (« Invalid IRI », 500).
+- **Bilan.** Une douzaine de classes de plus, les groupes dupliqués pendant la transition, pour un gain
+  qui se limitait à une doc OpenAPI plus précise des collections.
+
 ---
 
 ## Uploads & fichiers (multipart)

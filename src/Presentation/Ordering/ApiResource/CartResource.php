@@ -11,6 +11,7 @@ use ApiPlatform\Metadata\Link;
 use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
+use App\Presentation\Ordering\Dto\Cart\CartLineOutput;
 use App\Presentation\Ordering\Dto\Cart\CartLinePatchInput;
 use App\Presentation\Ordering\Dto\Cart\CartLinePostInput;
 use App\Presentation\Ordering\State\Cart\CartDeleteProcessor;
@@ -78,7 +79,7 @@ final class CartResource
     #[Groups(['shop_cart:read'])]
     public ?string $id = null;
 
-    /** @var CartLineResource[] */
+    /** @var CartLineOutput[] */
     #[Groups(['shop_cart:read'])]
     public array $items = [];
 
