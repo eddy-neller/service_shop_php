@@ -13,7 +13,6 @@ use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
 use ApiPlatform\OpenApi\Model\RequestBody;
-use App\Infrastructure\Symfony\Security\RoleSet;
 use App\Presentation\Catalog\Dto\Product\ProductImageInput;
 use App\Presentation\Catalog\Dto\Product\ProductPatchInput;
 use App\Presentation\Catalog\Dto\Product\ProductPostInput;
@@ -48,7 +47,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
             openapi: new Model\Operation(
                 security: [['JWT' => []]]
             ),
-            security: "is_granted('" . RoleSet::ROLE_ADMIN . "')",
+            security: "is_granted('ROLE_ADMIN')",
             input: ProductPatchInput::class,
             read: false,
             name: self::PREFIX_NAME . 'patch',
@@ -61,7 +60,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
             openapi: new Model\Operation(
                 security: [['JWT' => []]]
             ),
-            security: "is_granted('" . RoleSet::ROLE_ADMIN . "')",
+            security: "is_granted('ROLE_ADMIN')",
             output: false,
             read: false,
             name: self::PREFIX_NAME . 'delete',
@@ -72,7 +71,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
             openapi: new Model\Operation(
                 security: [['JWT' => []]]
             ),
-            security: "is_granted('" . RoleSet::ROLE_ADMIN . "')",
+            security: "is_granted('ROLE_ADMIN')",
             input: ProductPostInput::class,
             name: self::PREFIX_NAME . 'post',
             processor: ProductPostProcessor::class,
@@ -156,7 +155,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
                 ),
                 security: [['JWT' => []]]
             ),
-            security: "is_granted('" . RoleSet::ROLE_ADMIN . "')",
+            security: "is_granted('ROLE_ADMIN')",
             input: ProductImageInput::class,
             name: self::PREFIX_NAME . 'image',
             processor: ProductImageProcessor::class,

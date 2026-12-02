@@ -11,7 +11,6 @@ use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
 use App\Domain\Customer\ValueObject\CustomerStatus;
-use App\Infrastructure\Symfony\Security\RoleSet;
 use App\Presentation\Customer\Dto\CustomerPatchInput;
 use App\Presentation\Customer\Dto\CustomerPostInput;
 use App\Presentation\Customer\State\Customer\CustomerCollectionProvider;
@@ -67,7 +66,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
     ],
     routePrefix: '/shop',
     order: ['createdAt' => 'DESC'],
-    security: "is_granted('" . RoleSet::ROLE_ADMIN . "')",
+    security: "is_granted('ROLE_ADMIN')",
 )]
 final class CustomerResource
 {

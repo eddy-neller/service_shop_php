@@ -41,7 +41,6 @@ use Symfony\Component\Serializer\Attribute\Groups;
             openapi: new Model\Operation(
                 security: [['JWT' => []]]
             ),
-            security: "is_granted('IS_AUTHENTICATED_FULLY')",
             name: self::PREFIX_NAME . 'me-get',
             provider: AddressGetProvider::class,
         ),
@@ -51,7 +50,6 @@ use Symfony\Component\Serializer\Attribute\Groups;
             openapi: new Model\Operation(
                 security: [['JWT' => []]]
             ),
-            security: "is_granted('IS_AUTHENTICATED_FULLY')",
             input: AddressPatchInput::class,
             read: false,
             name: self::PREFIX_NAME . 'me-patch',
@@ -64,7 +62,6 @@ use Symfony\Component\Serializer\Attribute\Groups;
             openapi: new Model\Operation(
                 security: [['JWT' => []]]
             ),
-            security: "is_granted('IS_AUTHENTICATED_FULLY')",
             output: false,
             read: false,
             name: self::PREFIX_NAME . 'me-delete',
@@ -77,7 +74,6 @@ use Symfony\Component\Serializer\Attribute\Groups;
             openapi: new Model\Operation(
                 security: [['JWT' => []]]
             ),
-            security: "is_granted('IS_AUTHENTICATED_FULLY')",
             input: false,
             read: false,
             name: self::PREFIX_NAME . 'me-default',
@@ -88,7 +84,6 @@ use Symfony\Component\Serializer\Attribute\Groups;
             openapi: new Model\Operation(
                 security: [['JWT' => []]]
             ),
-            security: "is_granted('IS_AUTHENTICATED_FULLY')",
             input: AddressPostInput::class,
             read: false,
             name: self::PREFIX_NAME . 'me-post',
@@ -100,13 +95,13 @@ use Symfony\Component\Serializer\Attribute\Groups;
                 security: [['JWT' => []]]
             ),
             paginationClientItemsPerPage: true,
-            security: "is_granted('IS_AUTHENTICATED_FULLY')",
             name: self::PREFIX_NAME . 'me-col',
             provider: AddressCollectionProvider::class,
         ),
     ],
     routePrefix: '/shop/me',
     order: ['createdAt' => 'DESC'],
+    security: "is_granted('IS_AUTHENTICATED_FULLY')",
 )]
 final class AddressResource
 {

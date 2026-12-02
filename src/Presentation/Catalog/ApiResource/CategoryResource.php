@@ -11,7 +11,6 @@ use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
-use App\Infrastructure\Symfony\Security\RoleSet;
 use App\Presentation\Catalog\Dto\Category\CategoryPatchInput;
 use App\Presentation\Catalog\Dto\Category\CategoryPostInput;
 use App\Presentation\Catalog\State\Category\CategoryCollectionProvider;
@@ -45,7 +44,7 @@ use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
             openapi: new Model\Operation(
                 security: [['JWT' => []]]
             ),
-            security: "is_granted('" . RoleSet::ROLE_ADMIN . "')",
+            security: "is_granted('ROLE_ADMIN')",
             input: CategoryPatchInput::class,
             read: false,
             name: self::PREFIX_NAME . 'patch',
@@ -58,7 +57,7 @@ use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
             openapi: new Model\Operation(
                 security: [['JWT' => []]]
             ),
-            security: "is_granted('" . RoleSet::ROLE_ADMIN . "')",
+            security: "is_granted('ROLE_ADMIN')",
             output: false,
             read: false,
             name: self::PREFIX_NAME . 'delete',
@@ -125,7 +124,7 @@ use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
             openapi: new Model\Operation(
                 security: [['JWT' => []]]
             ),
-            security: "is_granted('" . RoleSet::ROLE_ADMIN . "')",
+            security: "is_granted('ROLE_ADMIN')",
             input: CategoryPostInput::class,
             name: self::PREFIX_NAME . 'post',
             processor: CategoryPostProcessor::class,

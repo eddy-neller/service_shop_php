@@ -6,7 +6,6 @@ namespace App\Tests\Architecture;
 
 use App\Application\Catalog\Port\ProductImageUrlResolverInterface;
 use App\Application\Shared\Port\FileInterface;
-use App\Infrastructure\Symfony\Security\RoleSet;
 use PHPat\Selector\Selector;
 use PHPat\Test\Builder\Rule;
 use PHPat\Test\PHPat;
@@ -140,8 +139,8 @@ final class DependencyRule
     }
 
     /**
-     * La Presentation n'injecte ni repository Doctrine, ni service d'Infrastructure. Seule exception :
-     * les constantes de `RoleSet`, vocabulaire du claim `roles` du JWT, lues aussi par l'Infrastructure.
+     * La Presentation n'injecte ni repository Doctrine, ni service d'Infrastructure, sans exception :
+     * les expressions `security` écrivent les rôles en toutes lettres (`is_granted('ROLE_ADMIN')`).
      */
     public function testPresentationIgnoresInfrastructure(): Rule
     {
@@ -149,8 +148,7 @@ final class DependencyRule
             ->classes(Selector::inNamespace(self::PRESENTATION))
             ->shouldNot()->dependOn()
             ->classes(Selector::inNamespace(self::INFRASTRUCTURE))
-            ->excluding(Selector::classname(RoleSet::class))
-            ->because('Presentation ne connaît pas l\'Infrastructure, hors constantes de RoleSet (src/Presentation/AGENTS.md).');
+            ->because('Presentation ne connaît pas l\'Infrastructure (src/Presentation/AGENTS.md).');
     }
 
     /**
