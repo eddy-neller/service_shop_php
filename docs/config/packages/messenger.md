@@ -130,6 +130,26 @@ externe indisponible se rétablit souvent en dizaines de minutes.
 En environnement `test`, `.env.test` fixe la variable à `in-memory://` : ni la suite ni la CI ne
 démarrent de broker.
 
+#### À traiter plus tard : RabbitMQ injoignable plus de quatre minutes
+
+**Décidé le 2026-12-11, pas encore fait.** Le consommateur `async` a le défaut que l'outbox avait
+avant `DatabaseOutageTolerantTransport` : quand RabbitMQ ne répond pas, `messenger:consume async`
+meurt à chaque essai, et Supervisor le passe `FATAL` au bout de `startretries=20`, soit environ
+quatre minutes de panne. Il ne se relance ensuite qu'à la main. Sans conséquence aujourd'hui, aucun
+message n'étant routé vers `async` ; le premier qui le sera hériterait d'un consommateur qui ne
+survit pas à une panne du broker.
+
+Non mesuré : déduit de la configuration, identique à celle de l'outbox, et de ce que l'outbox
+faisait réellement (arrêtée 5 min, `FATAL` à 240 s, le 2026-10-24).
+
+La cible : le même motif, un décorateur de `messenger.transport.async` qui reconnaît une
+indisponibilité du broker, attend de 1 à 30 s et rend « aucun message ». Par où commencer :
+arrêter RabbitMQ plus de quatre minutes pour confirmer, relever l'exception exacte (une
+`TransportException` enveloppant une `AMQPConnectionException`, probablement), puis vérifier que la
+`Connection` AMQP se reconnecte seule au retour du broker — sinon le décorateur doit la
+réinitialiser, comme `BusOutageTolerantTransport` le fait pour SQS. À faire avant de router un
+premier message vers `async`. Même chantier côté `service_identity`, où il touche les e-mails.
+
 ### `user_events` — événements d'intégration reçus de `service_identity`
 
 ```yaml
