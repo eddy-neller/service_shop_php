@@ -18,8 +18,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 RUN pecl install apcu mongodb amqp redis
-RUN docker-php-ext-install xml zip sockets opcache intl
-RUN docker-php-ext-enable apcu amqp redis xml zip sockets opcache intl mongodb
+# `pcntl` : sans lui, `messenger:consume` ne voit pas SIGTERM et meurt en plein message a chaque
+# arret du worker (deploiement, `docker stop`) ; avec lui, il finit le message en cours puis sort.
+RUN docker-php-ext-install xml zip sockets opcache intl pcntl
+RUN docker-php-ext-enable apcu amqp redis xml zip sockets opcache intl mongodb pcntl
 
 COPY docker/app/php-fpm/php.ini /usr/local/etc/php/php.ini
 

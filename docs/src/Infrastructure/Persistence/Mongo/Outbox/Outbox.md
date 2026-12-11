@@ -127,8 +127,8 @@ message demande un `findOneAndUpdate` atomique, que l'ODM ne sait pas exprimer.
 et pose `deliveredAt = now` dans la meme operation atomique. Deux workers ne peuvent donc pas se voir
 remettre la meme ligne.
 
-Le `redeliver_timeout` (3600 s, `config/packages/messenger.yaml`) rattrape un worker tue en plein
-traitement : sa ligne redevient eligible une heure plus tard. C'est ce qui fait de l'outbox une
+Le `redeliver_timeout` (300 s, `config/packages/messenger.yaml`) rattrape un worker tue en plein
+traitement : sa ligne redevient eligible cinq minutes plus tard. C'est ce qui fait de l'outbox une
 livraison **au-moins-une-fois** — et c'est exactement le doublon que l'inbox est la pour absorber.
 
 ### `remove()` — acquitter

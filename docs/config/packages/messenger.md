@@ -92,12 +92,16 @@ Le chemin nominal n'émet pas de `send()` : `MongoDomainEventBus` écrit le docu
 travail de l'ODM, donc dans le flush qui commite l'agrégat. Ce transport n'est là que pour le
 **consommer**, et pour les chemins de reprise (retry différé, rejeu depuis la file d'échec).
 
-#### `options.redeliver_timeout: 3600`
+#### `options.redeliver_timeout: 300`
 
-Un message réservé depuis plus d'une heure est repris par un autre worker. C'est ce qui rattrape un
-worker tué en plein traitement — et ce qui rend la livraison **au-moins-une-fois** plutôt
+Un message réservé depuis plus de cinq minutes est repris par un autre worker. C'est ce qui rattrape
+un worker tué en plein traitement — et ce qui rend la livraison **au-moins-une-fois** plutôt
 qu'au-plus-une-fois. Corollaire : les handlers doivent être idempotents (déduplication par
 `eventId`, voir `domain_events.md`).
+
+La valeur doit seulement dépasser le plus long traitement — ici une journalisation. Elle valait
+3600 s : chaque message laissé par un worker tué attendait une heure. Un arrêt ordinaire, lui, ne
+laisse rien en route : le worker finit son message (`docker_compose_architecture.md`).
 
 #### `retry_strategy`
 

@@ -53,6 +53,11 @@ services:
 
   worker:
     restart: unless-stopped
+    # Temps laisse au worker pour finir son message avant que Docker ne le tue (10 s par defaut).
+    # Il doit couvrir la plus longue borne d'appel au bus (30 s par reception, 10 s par
+    # publication) : en dessous, un deploiement tue le worker en plein traitement et le message
+    # reste reserve jusqu'au `redeliver_timeout`. Supervisor abandonne avant (`stopwaitsecs`).
+    stop_grace_period: 60s
     build: *app_build
     image: *app_image
     depends_on:

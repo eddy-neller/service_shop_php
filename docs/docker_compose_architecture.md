@@ -57,6 +57,21 @@ cron en a été retiré le 2026-09-14 — sa crontab ne contenait aucune tâche.
 jour où il y en aura une, tourne **en une seule instance** : un CronJob Kubernetes, ou à défaut un
 conteneur dédié non répliqué. Jamais dans `worker`.
 
+### Arrêter le worker sans couper un message
+
+Trois réglages se tiennent, et un seul qui manque suffit à tuer le worker en plein message :
+
+- **`pcntl`** dans l'image : sans lui, `messenger:consume` ne voit pas SIGTERM et PHP meurt dès le
+  signal. Avec lui, la commande finit le message en cours, puis sort ;
+- **`stopwaitsecs=50`** côté Supervisor, qui transmet SIGTERM et attend ;
+- **`stop_grace_period: 60s`** sur `worker`, dans `docker-compose.yaml` : Docker tue à 10 s par
+  défaut, quoi que promette Supervisor. 60 s couvrent la plus longue borne d'appel au bus (30 s par
+  réception, 10 s par publication).
+
+Un arrêt brutal reste possible (`docker kill`, mémoire épuisée, machine perdue). Le message réservé
+revient alors au bout du `redeliver_timeout` de l'outbox, ramené à **300 s** : 3600 s retardaient
+d'une heure chaque fait laissé en route.
+
 Les deux rôles peuvent ainsi évoluer indépendamment sans exécuter des versions différentes du code.
 `app` n’a pas de `container_name`, ce qui autorise `make up APP_REPLICAS=…`.
 

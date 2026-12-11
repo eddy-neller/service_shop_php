@@ -271,7 +271,7 @@ remplacer le `persist()` par un `insertOne()` les fait passer au rouge, et rien 
 domain_events:
   dsn: 'mongodb-outbox://domain_events'
   options:
-    redeliver_timeout: 3600
+    redeliver_timeout: 300
   retry_strategy:
     max_retries: 6
     delay: 10000
@@ -309,7 +309,7 @@ Deux index, posés par `make db-index` : `outbox_claim_idx` (`queueName`, `avail
 même ligne.
 
 Le `redeliver_timeout` est ce qui rattrape un worker tué en plein traitement : sa ligne redevient
-éligible au bout d'une heure. La journalisation est idempotente ; elle ne requiert aucun ledger.
+éligible au bout de cinq minutes. La journalisation est idempotente ; elle ne requiert aucun ledger.
 
 `ack()` et `reject()` suppriment la ligne. Pour `reject()`, la copie vers la file d'échec a déjà été
 faite en amont par `SendFailedMessageToFailureTransportListener` ; garder la ligne la ferait

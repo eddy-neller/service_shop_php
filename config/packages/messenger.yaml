@@ -23,7 +23,10 @@ framework:
       domain_events:
         dsn: 'mongodb-outbox://domain_events'
         options:
-          redeliver_timeout: 3600
+          # Delai au bout duquel un message reserve par un worker mort est repris. Il doit
+          # seulement depasser le plus long traitement, ici une journalisation, idempotente ; une
+          # heure retardait d'autant chaque message laisse par un worker tue.
+          redeliver_timeout: 300
         retry_strategy:
           max_retries: 6
           delay: 10000
