@@ -372,6 +372,13 @@ atomique, et leur seul handler est la journalisation idempotente.
 > `docker compose up -d app`, pas seulement un redémarrage. Surveiller
 > `messenger:failed:show --transport=failed_domain_events`.
 
+**Une panne de MongoDB fait attendre les workers, elle ne les arrête pas.** Le transport
+`domain_events` est décoré par `DatabaseOutageTolerantTransport` : une base injoignable, ou un replica
+set sans primaire, est journalisée (`Outbox database unreachable`), le consommateur attend de 1 à
+30 s et réessaie, puis reprend seul (`Outbox database reachable again`). Sans lui, chaque essai
+tuait la commande, et Supervisor la passait `FATAL` après environ quatre minutes. Des identifiants
+refusés ou une erreur permanente tuent toujours le processus, et c'est voulu.
+
 Les handlers vivent dans `src/Infrastructure/Symfony/Messenger/Event/Domain/Handler/`, annotés
 `#[AsMessageHandler(bus: 'event.bus')]`. Un handler peut couvrir plusieurs événements en portant
 l'attribut sur plusieurs méthodes.
