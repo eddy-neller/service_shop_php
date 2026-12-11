@@ -73,6 +73,8 @@ La documentation détaillée du cache HTTP et de ses tags est dans
 
 Le fichier de base ne publie aucun port, ne monte pas le code de l’hôte et construit la cible Docker
 `prod`. L’override local ajoute le port nginx (`NGINX_EXPOSED_PORT`, 20910 par défaut), les bind
-mounts, la cible `dev` et le réseau `edge`. `docker-compose.prod.yaml` raccorde au contraire Varnish
+mounts, la cible `dev` et le réseau `edge`. Il publie aussi MongoDB, RabbitMQ et Redis, mais sur
+`127.0.0.1` seulement, sans quoi les conteneurs de `service_identity` les joindraient par la
+passerelle du bridge Docker. `docker-compose.prod.yaml` raccorde au contraire Varnish
 à `edge`; `make up-prod` combine ce fichier avec la base. Une production n’emporte donc ni Composer,
 ni Xdebug, ni une dépendance au système de fichiers du développeur.

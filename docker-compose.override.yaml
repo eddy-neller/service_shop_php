@@ -5,12 +5,18 @@
 # debogage, acces direct depuis l'hote, code monte a chaud.
 #
 # C'est ce qui remplace les anciens « Commenter la ligne suivante en production ».
+#
+# Les stockages (MongoDB, RabbitMQ, Redis) ne sont publies que sur `127.0.0.1`. Publies
+# sur toutes les interfaces, ils seraient joignables depuis les conteneurs de
+# `service_identity` par la passerelle du bridge Docker — ce qui contournerait l'isolation
+# par la topologie (AGENTS.md, regle 2) — et depuis le reseau local, sans authentification
+# serieuse. Seul `nginx`, point d'entree HTTP, reste publie partout.
 
 services:
 ###> doctrine/mongodb-odm-bundle ###
   mongodb:
     ports:
-      - "${MONGODB_EXPOSED_PORT:-20912}:27017"
+      - "127.0.0.1:${MONGODB_EXPOSED_PORT:-20912}:27017"
 ###< doctrine/mongodb-odm-bundle ###
 
   app:
@@ -54,13 +60,13 @@ services:
 
   redis:
     ports:
-      - "${REDIS_EXPOSED_PORT:-20913}:6379"
+      - "127.0.0.1:${REDIS_EXPOSED_PORT:-20913}:6379"
 
 ###> symfony/messenger with rabbitmq ###
   rabbitmq:
     ports:
-      - "${RABBITMQ_EXPOSED_PORT:-20918}:5672" # AMQP protocol
-      - "${RABBITMQ_MANAGEMENT_EXPOSED_PORT:-20919}:15672" # Management UI
+      - "127.0.0.1:${RABBITMQ_EXPOSED_PORT:-20918}:5672" # AMQP protocol
+      - "127.0.0.1:${RABBITMQ_MANAGEMENT_EXPOSED_PORT:-20919}:15672" # Management UI
 ###< symfony/messenger with rabbitmq ###
 
 # Seul `nginx` rejoint le reseau de la passerelle en developpement. MongoDB, RabbitMQ, Redis et Varnish restent sur le
