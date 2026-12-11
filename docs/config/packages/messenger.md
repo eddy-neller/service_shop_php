@@ -130,26 +130,25 @@ externe indisponible se rétablit souvent en dizaines de minutes.
 En environnement `test`, `.env.test` fixe la variable à `in-memory://` : ni la suite ni la CI ne
 démarrent de broker.
 
-#### À traiter plus tard : RabbitMQ injoignable plus de quatre minutes
+#### Un broker injoignable fait attendre le consommateur
 
-**Décidé le 2026-12-11, pas encore fait.** Le consommateur `async` a le défaut que l'outbox avait
-avant `DatabaseOutageTolerantTransport` : quand RabbitMQ ne répond pas, `messenger:consume async`
-meurt à chaque essai, et Supervisor le passe `FATAL` au bout de `startretries=20`, soit environ
-quatre minutes de panne. Il ne se relance ensuite qu'à la main. Sans conséquence aujourd'hui, aucun
-message n'étant routé vers `async` ; le premier qui le sera hériterait d'un consommateur qui ne
-survit pas à une panne du broker.
+Le transport est décoré par `BrokerOutageTolerantTransport`. Quand RabbitMQ ne répond pas, le
+consommateur journalise `Message broker unreachable`, attend de 1 à 30 s, rend « aucun message » et
+réessaie ; il reprend seul au retour du broker (`Message broker reachable again`). Seule une
+`AMQPConnectionException` dans la chaîne des causes compte comme une panne : une file absente, une
+erreur de canal ou un corps illisible tuent toujours le processus, et c'est voulu. La `Connection`
+AMQP n'a rien à réinitialiser : avant chaque lecture, elle abandonne d'elle-même un canal
+déconnecté.
 
-Mesuré le 2026-12-11 par le check d'autonomie `complet` (`R4-workers-after-long`) : bases et
-brokers arrêtés 300 s, `messenger-consume-async_00` était encore `FATAL` 90 s après leur retour,
-dans les deux services, quand les consommateurs de l'outbox, eux, avaient tenu.
+Avant lui, `messenger:consume async` mourait à chaque essai, et Supervisor le passait `FATAL` au
+bout de `startretries=20`, soit environ quatre minutes de panne. Mesuré le 2026-12-11 par le check
+d'autonomie `complet` (`R4-workers-after-long`) : bases et brokers arrêtés 300 s, le consommateur
+était encore `FATAL` 90 s après leur retour. Sans conséquence alors, aucun message
+n'étant routé vers `async`, mais le premier qui l'aurait été en aurait hérité.
 
-La cible : le même motif, un décorateur de `messenger.transport.async` qui reconnaît une
-indisponibilité du broker, attend de 1 à 30 s et rend « aucun message ». Par où commencer :
-relever l'exception exacte (une `TransportException` enveloppant une `AMQPConnectionException`,
-probablement), puis vérifier que la
-`Connection` AMQP se reconnecte seule au retour du broker — sinon le décorateur doit la
-réinitialiser, comme `BusOutageTolerantTransport` le fait pour SQS. À faire avant de router un
-premier message vers `async`. Même chantier côté `service_identity`, où il touche les e-mails.
+Limite connue : RabbitMQ refuse des identifiants faux par une `AMQPConnectionException`
+(`ACCESS_REFUSED`). Une configuration fausse fait donc attendre le consommateur au lieu de le tuer ;
+elle reste visible par l'avertissement journalisé à chaque essai.
 
 ### `user_events` — événements d'intégration reçus de `service_identity`
 

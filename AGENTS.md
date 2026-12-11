@@ -460,7 +460,9 @@ interprete comme un nom d'hote et `nginx -t` echoue.
   commande mourait avant `startsecs`, et Supervisor la passait `FATAL` apres environ quatre minutes
   de panne. La base revenue, plus rien ne consommait l'outbox jusqu'a un `supervisorctl start` a la
   main. `DatabaseOutageTolerantTransport` fait attendre le consommateur a la place. Releve par le
-  check d'autonomie du 2026-10-24, corrige le 2026-12-11.
+  check d'autonomie du 2026-10-24, corrige le 2026-12-11. Le consommateur `async` avait le meme
+  defaut face a RabbitMQ : `BrokerOutageTolerantTransport`, corrige le meme jour. Son recepteur est
+  un generateur, comme celui de SQS.
 - **Une connexion SQS coupee sans reponse ne levait jamais.** Worker detache du reseau du bus : sa
   connexion restait `ESTABLISHED`, aucun avertissement en dix minutes, et pas de reprise au retour
   du bus — seul `--time-limit=3600` l'aurait relance. Trois causes, toutes silencieuses : aucune
@@ -774,8 +776,8 @@ C=$(reads); echo "miss=$((B-A)) hit=$((C-B))"   # miss > 0, hit = 0
       (`KeepFailedReplayInFailureTransportListener`).
 - [ ] Le transport `user_events` reste decore par `BusOutageTolerantTransport`
       (`bin/console debug:container messenger.transport.user_events` doit le montrer).
-- [ ] Le transport `domain_events` reste decore par `DatabaseOutageTolerantTransport`
-      (`infra.symfony.messenger.wiring`).
+- [ ] Le transport `domain_events` reste decore par `DatabaseOutageTolerantTransport`, et `async`
+      par `BrokerOutageTolerantTransport` (`infra.symfony.messenger.wiring`).
 - [ ] Les requetes SQS restent bornees : `messenger.transport.sqs.factory` est
       `BoundedSqsTransportFactory` (`infra.symfony.messenger.wiring`), et `wait_time` reste sous
       sa borne de 30 s.

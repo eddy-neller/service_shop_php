@@ -259,6 +259,7 @@ entre les deux services**.
 | `Handler/*` | `hasProcessed` → dispatch → `markProcessedAndFlush` |
 | `Symfony/Messenger/Transport/BusOutageTolerantTransport` | décore `user_events` : un bus injoignable fait attendre le consommateur au lieu de le tuer ; jette la réception ratée et prouve le retour du bus |
 | `Symfony/Messenger/Transport/DatabaseOutageTolerantTransport` | décore `domain_events` : un MongoDB injoignable fait attendre le consommateur de l'outbox au lieu de le tuer ; identifiants refusés et erreurs permanentes remontent |
+| `Symfony/Messenger/Transport/BrokerOutageTolerantTransport` | décore `async` : un RabbitMQ injoignable fait attendre le consommateur au lieu de le tuer ; seule une `AMQPConnectionException` compte comme une panne |
 | `Symfony/Messenger/Transport/BoundedSqsTransportFactory` | remplace la fabrique SQS de FrameworkBundle : chaque requête bornée à 30 s, pour qu'une connexion coupée sans réponse devienne une indisponibilité |
 
 Trois règles, dont deux dont l'oubli ne lève rien :
