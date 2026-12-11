@@ -281,6 +281,42 @@ final class ProductTest extends BaseTest
             ],
         ];
 
+        yield 'Category as an object' => [
+            [
+                'auth_bearer' => $adminToken,
+                'json' => [
+                    'title' => 'Test Product',
+                    'subtitle' => 'Test subtitle',
+                    'description' => 'Test description',
+                    'price' => 29.99,
+                    'category' => ['id' => '550e8400-e29b-41d4-a716-446655440001'],
+                ],
+            ],
+            [
+                'class' => ClientExceptionInterface::class,
+                'code' => Response::HTTP_BAD_REQUEST,
+                'message' => 'The input data is misformatted.',
+            ],
+        ];
+
+        yield 'Price not a number' => [
+            [
+                'auth_bearer' => $adminToken,
+                'json' => [
+                    'title' => 'Test Product',
+                    'subtitle' => 'Test subtitle',
+                    'description' => 'Test description',
+                    'price' => 'abc',
+                    'category' => $categoryIri,
+                ],
+            ],
+            [
+                'class' => ClientExceptionInterface::class,
+                'code' => Response::HTTP_BAD_REQUEST,
+                'message' => 'The input data is misformatted.',
+            ],
+        ];
+
         yield 'No role' => [
             [
                 'json' => [

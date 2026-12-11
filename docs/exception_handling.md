@@ -13,6 +13,8 @@ connaît ni HTTP ni Symfony : la correspondance est définie uniquement dans
 | `ConflictInterface` | 409 | titre de catégorie ou de produit déjà utilisé |
 | `EntityNotFoundInterface` | 404 | catégorie ou produit absent |
 | `DomainException` | 400 | fallback pour toute exception métier non catégorisée |
+| `Symfony\Component\Serializer\Exception\ExceptionInterface` | 400 | corps mal formé : objet à la place d'une IRI, `"price": "abc"`, IRI invalide |
+| `ApiPlatform\Metadata\Exception\InvalidArgumentException` | 400 | argument refusé par API Platform |
 
 Les interfaces marqueur vivent dans `src/Domain/SharedKernel/Exception/`. Les exceptions du
 catalogue héritent de `CatalogDomainException`, elle-même rattachée à `ShopDomainException` puis à
@@ -41,10 +43,33 @@ exception_to_status:
     App\Domain\SharedKernel\Exception\ConflictInterface: 409
     App\Domain\SharedKernel\Exception\EntityNotFoundInterface: 404
     App\Domain\SharedKernel\Exception\DomainException: 400
+    Symfony\Component\Serializer\Exception\ExceptionInterface: 400
+    ApiPlatform\Metadata\Exception\InvalidArgumentException: 400
 ```
 
 Une exception technique non mappée reste une erreur 500 : elle ne doit pas être artificiellement
 transformée en erreur métier.
+
+## Cette liste remplace celle d'API Platform
+
+`exception_to_status` n'est **pas fusionné** avec les valeurs par défaut d'API Platform : le
+déclarer les efface. Les deux dernières lignes en sont la copie. Sans elles, tout corps mal formé
+répondait **500** — objet à la place d'une IRI, mauvais type de champ, IRI invalide — et rien ne
+le signalait, puisque aucun test n'envoyait de tel corps (corrigé le 2026-12-11).
+
+- **400, pas 422.** Ce sont des erreurs de forme, levées par le sérialiseur avant tout cas d'usage :
+  aucune règle métier n'a été évaluée. Le message est générique (« The input data is misformatted. »).
+- **La règle du Domain tient.** Une exception SPL brute (`\UnexpectedValueException`,
+  `\InvalidArgumentException`) reste en 500 : seules les classes qui implémentent l'interface du
+  sérialiseur, ou la sous-classe d'API Platform, sont visées.
+- **Le prix.** L'interface couvre aussi les échecs de **normalisation** : un bug qui empêcherait de
+  sérialiser une réponse répondrait 400 au lieu de 500. C'est le comportement par défaut d'API
+  Platform, accepté tel quel.
+- La troisième valeur par défaut, `Doctrine\ORM\OptimisticLockException: 409`, vise l'ORM, absent
+  de ce service.
+
+Vérification : `make unit-suite s=api.catalog.product` et `s=api.catalog.category`, cas
+`Category as an object`, `Price not a number` et `Parent as an object`.
 
 ## Ajouter une exception métier
 

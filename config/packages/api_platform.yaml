@@ -33,12 +33,22 @@ api_platform:
 
     # Resolution par is_a() : le 1er match dans l'ordre gagne — specifiques d'abord,
     # puis les categories semantiques du domaine, puis le fallback.
+    #
+    # Cette liste REMPLACE celle d'API Platform, elle ne la complete pas : ses valeurs par
+    # defaut doivent donc y etre recopiees. Sans les deux dernieres, un corps mal forme
+    # (objet a la place d'une IRI, `"price": "abc"`, IRI invalide) repondait 500. La
+    # troisieme valeur par defaut, `Doctrine\ORM\OptimisticLockException`, vise l'ORM,
+    # absent de ce service.
     exception_to_status:
         App\Domain\Customer\Exception\CustomerDisabledException: 403
         App\Domain\SharedKernel\Exception\InvalidArgumentInterface: 422
         App\Domain\SharedKernel\Exception\ConflictInterface: 409
         App\Domain\SharedKernel\Exception\EntityNotFoundInterface: 404
         App\Domain\SharedKernel\Exception\DomainException: 400
+        # Erreurs de forme du corps, levees par le serialiseur : 400, pas 422 — ce ne sont
+        # pas des violations metier.
+        Symfony\Component\Serializer\Exception\ExceptionInterface: 400
+        ApiPlatform\Metadata\Exception\InvalidArgumentException: 400
 
 when@dev:
     api_platform:

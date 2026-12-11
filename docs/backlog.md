@@ -5,23 +5,7 @@ et par où commencer. **Retirer l'entrée dans le commit qui la règle.** Par or
 
 ---
 
-## 1. Un objet envoyé à la place d'une IRI répond 500 au lieu de 400
-
-*Repéré le 2026-12-02, présent sur `main`.*
-
-- **Symptôme.** `POST /api/shop/products` avec `"category": {"id": "…"}`, ou une catégorie avec
-  `"parent": {…}`, répond 500 « The input data is misformatted. ». Une IRI est la seule forme
-  acceptée, et c'est ce que l'admin envoie.
-- **Cause.** Le refus est levé par le sérialiseur d'API Platform
-  (`vendor/api-platform/serializer/ItemNormalizerTrait.php`), et son exception n'a pas de statut
-  dans `exception_to_status` (`config/packages/api_platform.yaml`), qui ne liste que les exceptions
-  du Domain.
-- **Piste.** Identifier la classe exacte de l'exception (la trace en dev la donne), puis la
-  rattacher à 400. Une erreur de forme n'est pas une violation métier : 400, pas 422.
-- **Vérification.** Test API dans `api.catalog.product` et `api.catalog.category` : objet à la place
-  de l'IRI → 400 ; IRI → inchangé.
-
-## 2. Les catégories enfants ne sont jamais purgées par Varnish
+## 1. Les catégories enfants ne sont jamais purgées par Varnish
 
 *Repéré le 2026-12-02.*
 
@@ -35,7 +19,7 @@ et par où commencer. **Retirer l'entrée dans le commit qui la règle.** Par or
 - **Piste.** Comparer avant / après réponses, `Cache-Tags` et OpenAPI complet sur toutes les
   ressources. Alternative locale à évaluer : déclarer le type de `children` sans PHPDoc.
 
-## 3. L'OpenAPI des collections annonce des champs réservés à l'item
+## 2. L'OpenAPI des collections annonce des champs réservés à l'item
 
 *Mis de côté le 2026-12-02 ; même écart dans `service_identity` (`nbLogin` de la liste admin).*
 

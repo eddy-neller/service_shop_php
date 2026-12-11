@@ -235,6 +235,20 @@ final class CategoryTest extends BaseTest
                 'message' => 'Category title is already used.',
             ],
         ];
+        yield 'Parent as an object' => [
+            [
+                'auth_bearer' => $adminToken,
+                'json' => [
+                    'title' => 'Valid category title',
+                    'parent' => ['id' => '550e8400-e29b-41d4-a716-446655440001'],
+                ],
+            ],
+            [
+                'class' => ClientExceptionInterface::class,
+                'code' => Response::HTTP_BAD_REQUEST,
+                'message' => 'The input data is misformatted.',
+            ],
+        ];
         yield 'Title too short' => [
             [
                 'auth_bearer' => $adminToken,
