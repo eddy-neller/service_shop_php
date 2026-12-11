@@ -139,13 +139,14 @@ quatre minutes de panne. Il ne se relance ensuite qu'à la main. Sans conséquen
 message n'étant routé vers `async` ; le premier qui le sera hériterait d'un consommateur qui ne
 survit pas à une panne du broker.
 
-Non mesuré : déduit de la configuration, identique à celle de l'outbox, et de ce que l'outbox
-faisait réellement (arrêtée 5 min, `FATAL` à 240 s, le 2026-10-24).
+Mesuré le 2026-12-11 par le check d'autonomie `complet` (`R4-workers-after-long`) : bases et
+brokers arrêtés 300 s, `messenger-consume-async_00` était encore `FATAL` 90 s après leur retour,
+dans les deux services, quand les consommateurs de l'outbox, eux, avaient tenu.
 
 La cible : le même motif, un décorateur de `messenger.transport.async` qui reconnaît une
 indisponibilité du broker, attend de 1 à 30 s et rend « aucun message ». Par où commencer :
-arrêter RabbitMQ plus de quatre minutes pour confirmer, relever l'exception exacte (une
-`TransportException` enveloppant une `AMQPConnectionException`, probablement), puis vérifier que la
+relever l'exception exacte (une `TransportException` enveloppant une `AMQPConnectionException`,
+probablement), puis vérifier que la
 `Connection` AMQP se reconnecte seule au retour du broker — sinon le décorateur doit la
 réinitialiser, comme `BusOutageTolerantTransport` le fait pour SQS. À faire avant de router un
 premier message vers `async`. Même chantier côté `service_identity`, où il touche les e-mails.
