@@ -5,21 +5,7 @@ et par où commencer. **Retirer l'entrée dans le commit qui la règle.** Par or
 
 ---
 
-## 1. `GET /api/shop/products?itemsPerPage=50` répond 502
-
-*Repéré le 2026-12-02, présent sur `main`.*
-
-- **Symptôme.** 502 de nginx dès qu'une page de collection contient assez d'éléments.
-- **Cause.** L'en-tête `Cache-Tags` liste l'IRI de chaque élément servi : à 50 produits, il dépasse le
-  tampon que nginx réserve aux en-têtes de la réponse FastCGI (`fastcgi_buffer_size`, 4 Ko par
-  défaut), et `docker/nginx/conf.d/default.conf` ne le règle pas.
-- **Piste.** Monter `fastcgi_buffer_size` (et `fastcgi_buffers`) dans `default.conf`, par exemple à
-  16 ou 32 Ko. Vérifier aussi la limite de Varnish, qui est devant nginx en production
-  (`http_resp_hdr_len`, 8 Ko par défaut) : corriger nginx seul déplacerait la panne.
-- **Vérification.** `itemsPerPage=50`, puis le maximum autorisé, en direct sur nginx **et** à travers
-  Varnish (`docs/varnish_cache.md`).
-
-## 2. Un objet envoyé à la place d'une IRI répond 500 au lieu de 400
+## 1. Un objet envoyé à la place d'une IRI répond 500 au lieu de 400
 
 *Repéré le 2026-12-02, présent sur `main`.*
 
@@ -35,7 +21,7 @@ et par où commencer. **Retirer l'entrée dans le commit qui la règle.** Par or
 - **Vérification.** Test API dans `api.catalog.product` et `api.catalog.category` : objet à la place
   de l'IRI → 400 ; IRI → inchangé.
 
-## 3. Les catégories enfants ne sont jamais purgées par Varnish
+## 2. Les catégories enfants ne sont jamais purgées par Varnish
 
 *Repéré le 2026-12-02.*
 
@@ -49,7 +35,7 @@ et par où commencer. **Retirer l'entrée dans le commit qui la règle.** Par or
 - **Piste.** Comparer avant / après réponses, `Cache-Tags` et OpenAPI complet sur toutes les
   ressources. Alternative locale à évaluer : déclarer le type de `children` sans PHPDoc.
 
-## 4. L'OpenAPI des collections annonce des champs réservés à l'item
+## 3. L'OpenAPI des collections annonce des champs réservés à l'item
 
 *Mis de côté le 2026-12-02 ; même écart dans `service_identity` (`nbLogin` de la liste admin).*
 

@@ -48,6 +48,39 @@ Les réponses avec `Authorization` ou `Cookie` sont systématiquement transmises
 stockées. Un `BAN` ne corrige pas une réponse déjà gardée par un navigateur : c'est la raison du
 `max-age=0` ci-dessus.
 
+## La taille de `Cache-Tags`
+
+`Cache-Tags` liste l'IRI de **chaque élément** d'une collection, environ 80 octets chacun : à
+100 éléments, l'en-tête pèse près de 8 Ko. Les tampons d'en-têtes par défaut ne le laissaient pas
+passer : nginx (4 Ko de `fastcgi_buffer_size`) cédait dès 50 produits par page, Kong (son
+`proxy_buffer_size`) au même seuil, et Varnish (8 Ko de `http_resp_hdr_len`) à 100 catégories.
+Chacun répondait 502 ou 503 alors que l'application avait répondu 200.
+
+Trois réglages tiennent ensemble, dimensionnés pour un plafond :
+
+| Où | Réglage |
+|---|---|
+| `src/Application/Shared/ReadModel/Pagination.php` | `itemsPerPage` plafonné à **100**, sans erreur (comme le `maximum_items_per_page` d'API Platform) |
+| `docker/nginx/conf.d/default.conf` | `fastcgi_buffer_size 32k` |
+| `docker/varnish/Dockerfile` | `http_resp_hdr_len=32k`, `http_resp_size=64k`, posés dans l'image pour partir en production avec elle |
+| `back_php/gateway/docker-compose.yaml` | `KONG_NGINX_PROXY_PROXY_BUFFER_SIZE: 32k` |
+
+Sans le plafond, aucun tampon ne suffirait : `itemsPerPage=1000` produirait 80 Ko de tags.
+**Relever le plafond impose de relever les tampons.** Le VCL retire enfin `Cache-Tags` de la
+réponse livrée (`vcl_deliver`) : le `BAN` lit les tags de l'objet stocké, le client n'en a pas
+l'usage. En développement, nginx sert Kong en direct et l'en-tête arrive donc jusqu'au client.
+
+Vérification, des trois côtés (mesuré le 2026-12-10, 200 partout) :
+
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' 'localhost:20910/api/shop/products?itemsPerPage=100'   # nginx
+curl -s -o /dev/null -w '%{http_code}\n' 'localhost:20800/api/shop/products?itemsPerPage=100'   # Kong
+docker compose exec -T varnish wget -S -q -O /dev/null \
+  'http://localhost/api/shop/products?itemsPerPage=100' 2>&1 | grep -E 'HTTP/|X-Total-Pages'   # Varnish
+```
+
+`X-Total-Pages` doit valoir 10 pour 1000 produits, que `itemsPerPage` vaille 100 ou 1000.
+
 ## Vérification
 
 Après `make up`, deux GET publics identiques doivent faire apparaître deux identifiants dans

@@ -82,6 +82,11 @@ sub vcl_hit {
 
 sub vcl_deliver {
   unset resp.http.url;
+
+  # Les tags ne servent qu'au BAN, qui les lit sur l'objet stocke (`obj.http.Cache-Tags`).
+  # Les livrer ferait voyager ~8 Ko d'IRIs internes vers Kong et le client a chaque page de
+  # 100 elements. Meme choix que la VCL de reference d'API Platform.
+  unset resp.http.Cache-Tags;
 }
 
 sub vcl_backend_response {
