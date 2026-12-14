@@ -20,6 +20,6 @@ final readonly class ProductImageUrlResolver implements ProductImageUrlResolverI
             return null;
         }
 
-        return rtrim((string) $this->parameterBag->get('app.product_image.upload_url'), '/') . '/' . ltrim($imageName, '/');
+        return rtrim((string) $this->parameterBag->get('app.product_image.public_url'), '/') . '/' . ltrim($imageName, '/');
     }
 }

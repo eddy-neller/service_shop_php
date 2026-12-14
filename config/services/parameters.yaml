@@ -5,12 +5,14 @@ parameters:
     app.default_locale: "%kernel.default_locale%"
     app_title: "%env(resolve:APP_TITLE)%"
     mailer_to: "%env(resolve:MAILER_TO)%"
+
     app.product_image.max_size: '%env(int:PRODUCT_IMAGE_MAX_SIZE)%'
     app.product_image.min_dimension: '%env(int:PRODUCT_IMAGE_MIN_DIMENSION)%'
     app.product_image.max_dimension: '%env(int:PRODUCT_IMAGE_MAX_DIMENSION)%'
+
     # Base des URL publiques des images : un chemin relatif en dev, que nginx relaie vers le bucket
     # (`docker/nginx/dev.d/`), l'URL du CDN place devant le bucket en production.
-    app.product_image.upload_url: '%env(PRODUCT_IMAGE_PUBLIC_URL)%'
+    app.product_image.public_url: '%env(PRODUCT_IMAGE_PUBLIC_URL)%'
     app.product_image.bucket: '%env(PRODUCT_IMAGE_BUCKET)%'
     app.storage.region: '%env(AWS_REGION)%'
     app.storage.endpoint: '%env(S3_ENDPOINT)%'

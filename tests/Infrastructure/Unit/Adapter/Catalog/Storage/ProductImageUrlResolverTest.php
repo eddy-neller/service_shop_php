@@ -13,7 +13,7 @@ final class ProductImageUrlResolverTest extends TestCase
     public function testResolveReturnsNullWhenImageNameIsMissing(): void
     {
         $resolver = new ProductImageUrlResolver(new ParameterBag([
-            'app.product_image.upload_url' => '/uploads/images/catalog/product',
+            'app.product_image.public_url' => '/uploads/images/catalog/product',
         ]));
 
         $this->assertNull($resolver->resolve(null));
@@ -23,7 +23,7 @@ final class ProductImageUrlResolverTest extends TestCase
     public function testResolveBuildsUrlFromConfiguredBaseUrl(): void
     {
         $resolver = new ProductImageUrlResolver(new ParameterBag([
-            'app.product_image.upload_url' => '/products/',
+            'app.product_image.public_url' => '/products/',
         ]));
 
         $this->assertSame('/products/product.webp', $resolver->resolve('/product.webp'));
