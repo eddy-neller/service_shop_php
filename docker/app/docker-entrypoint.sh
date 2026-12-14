@@ -9,7 +9,7 @@ fi
 # rester ecrivable a la fois par www-data (php-fpm / worker) et par l'utilisateur
 # hote. Le processus principal est supervisord : il doit donc aussi declencher
 # cette preparation, pas seulement les invocations directes de PHP.
-if [ "$1" = '/usr/bin/supervisord' ] || [ "$1" = 'php-fpm' ] || [ "$1" = 'php' ] || [ "$1" = 'bin/console' ]; then
+if [ "$1" = 'php-fpm' ] || [ "$1" = 'php' ] || [ "$1" = 'bin/console' ] || [ "$1" = 'supervisord' ] || [ "$1" = '/usr/bin/supervisord' ]; then
   cd /var/www
   host_uid="$(stat -c '%u' .)"
 
@@ -21,10 +21,9 @@ if [ "$1" = '/usr/bin/supervisord' ] || [ "$1" = 'php-fpm' ] || [ "$1" = 'php' ]
   find var -type d -exec chmod 0770 {} +
   find var -type f -exec chmod 0660 {} +
 
-  upload_directory='public/uploads/images/catalog/product'
-  mkdir -p "$upload_directory"
-  setfacl -R -m u:www-data:rwX -m u:"${host_uid}":rwX "$upload_directory"
-  setfacl -dR -m u:www-data:rwX -m u:"${host_uid}":rwX "$upload_directory"
+  # Plus de `public/uploads/` a preparer : les images de produit vont dans le bucket S3
+  # (docs/image_storage.md).
 fi
 
+# On délègue l'exécution finale à l'entrypoint officiel de l'image PHP.
 exec docker-php-entrypoint "$@"
