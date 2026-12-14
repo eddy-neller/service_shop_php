@@ -245,8 +245,8 @@ Deux processus Supervisor consomment `domain_events`. Aujourd'hui, `LogDomainEve
 sur `DomainEventInterface`, journalise tout.
 
 Chaque image de produit a un nom aleatoire et appartient a un seul produit. Les handlers de commande
-suppriment l'ancienne image apres le commit MongoDB. Le systeme de fichiers reste ainsi hors
-transaction, sans worker ni comptage de references.
+suppriment l'ancienne image apres le commit MongoDB. Le bucket S3 reste ainsi hors transaction,
+sans worker ni comptage de references ([`docs/image_storage.md`](docs/image_storage.md)).
 
 ### L'invalidation de cache ne passe pas par le worker
 
@@ -595,6 +595,8 @@ Regles :
 | `domain.shared` | `tests/Domain/SharedKernel/Unit` | non |
 | `infra.adapter.catalog` | `tests/Infrastructure/Unit/Adapter/Catalog` | non |
 | `infra.adapter.cache` | `tests/Infrastructure/Unit/Adapter/Cache` | non |
+| `infra.adapter.storage` | `tests/Infrastructure/Unit/Adapter/Storage` | non |
+| `infra.adapter.storage.wiring` | `tests/Infrastructure/Integration/Adapter/Storage` | non |
 | `infra.api-platform.encoder` | `tests/Infrastructure/Unit/ApiPlatform/Encoder` | non |
 | `infra.api-platform.serializer` | `tests/Infrastructure/Unit/ApiPlatform/Serializer` | non |
 | `infra.persist` | `tests/Infrastructure/Integration/Persistence` | **oui** |
@@ -767,6 +769,10 @@ C=$(reads); echo "miss=$((B-A)) hit=$((C-B))"   # miss > 0, hit = 0
 - [ ] `app` et `worker` partagent la meme image (ancre `&app_image`), jamais deux Dockerfile.
 - [ ] En dev, `nginx` joint `en_shop_php_edge` sous l'alias `service-shop`; en prod, c'est `varnish`.
 - [ ] Seul `worker` rejoint `en_shop_php_bus`, et il liste `default` a cote.
+- [ ] Les images de produit vont dans le bucket S3, jamais sur le disque ; en dev, l'emulateur `s3`
+      reste sur le reseau par defaut de la stack, et nginx n'en relaie que les GET.
+- [ ] Aucune suite ne depend d'un S3 : `InMemoryProductImageStorage` en test, aliase sous
+      `when@test`.
 - [ ] Aucun message d'integration n'implemente `DomainEventInterface`, aucun de leurs handlers ne
       declare `sign: true`.
 - [ ] Aucune suite ne depend de la brique `aws_local` : `USER_EVENTS_TRANSPORT_DSN=in-memory://` en

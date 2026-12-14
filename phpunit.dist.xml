@@ -49,6 +49,12 @@
         <testsuite name="infra.adapter.cache">
             <directory>tests/Infrastructure/Unit/Adapter/Cache</directory>
         </testsuite>
+        <testsuite name="infra.adapter.storage">
+            <directory>tests/Infrastructure/Unit/Adapter/Storage</directory>
+        </testsuite>
+        <testsuite name="infra.adapter.storage.wiring">
+            <directory>tests/Infrastructure/Integration/Adapter/Storage</directory>
+        </testsuite>
         <testsuite name="infra.api-platform.encoder">
             <directory>tests/Infrastructure/Unit/ApiPlatform/Encoder</directory>
         </testsuite>

@@ -50,6 +50,24 @@ services:
       - '../src/Infrastructure/Symfony/Messenger/Transport/MongoOutboxTransport.php'
       - '../src/Infrastructure/Symfony/Messenger/Transport/MongoOutboxReceivedStamp.php'
 
+  # Client S3 : il vit dans vendor/, donc le `resource: ../src/` ne l'enregistre pas.
+  # Aucun identifiant n'est passe : la chaine par defaut d'AsyncAws s'en charge, ce qui donne
+  # EKS Pod Identity en production, et les cles factices du `.env` en dev. `endpoint` est
+  # toujours renseigne : vide, AsyncAws viserait AWS, ce qui masquerait une erreur de
+  # configuration en developpement. La fabrique borne chaque requete et rend a AsyncAws ses
+  # nouvelles tentatives, que l'autowiring de son client HTTP lui retirerait.
+  AsyncAws\S3\S3Client:
+    factory: ['@App\Infrastructure\Adapter\Storage\BoundedS3ClientFactory', 'create']
+    arguments:
+      $configuration:
+        region: '%app.storage.region%'
+        endpoint: '%app.storage.endpoint%'
+        pathStyleEndpoint: '%app.storage.path_style_endpoint%'
+
+  App\Infrastructure\Adapter\Catalog\Storage\S3ProductImageStorage:
+    arguments:
+      $bucket: '%app.product_image.bucket%'
+
 when@dev:
   services:
     _defaults:
@@ -70,11 +88,6 @@ when@prod:
       alias: api_platform.http_cache.purger.varnish.ban
 
 when@test:
-  parameters:
-    # Les tests API deposent de vraies images : hors de `public/`, elles ne se melent
-    # plus aux uploads du poste de dev. `var/` est ignore par git et par le build.
-    app.product_image.upload_directory: '%kernel.project_dir%/var/test/uploads/images/catalog/product'
-
   services:
     # Rendu public pour que les tests fonctionnels puissent forger des tokens
     # aux exp arbitraires (cas « token expire »).
@@ -89,3 +102,16 @@ when@test:
 
     ApiPlatform\HttpCache\PurgerInterface:
       alias: App\Tests\Infrastructure\Double\HttpCache\NullPurger
+
+    # Depot en memoire : aucune suite ne doit dependre d'un S3, que la CI n'a pas. L'adaptateur
+    # S3 est teste a part, contre un client HTTP simule.
+    App\Tests\Infrastructure\Double\Storage\InMemoryProductImageStorage: ~
+
+    App\Application\Catalog\Port\ProductImageStorageInterface:
+      alias: App\Tests\Infrastructure\Double\Storage\InMemoryProductImageStorage
+
+    # Garde le client S3 de production joignable par `S3ClientWiringTest` : sans autre usage en
+    # test, le conteneur le retirerait, et rien ne verrait sa fabrique disparaitre.
+    test.s3_client:
+      alias: AsyncAws\S3\S3Client
+      public: true

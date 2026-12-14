@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Symfony\DataFixtures\dev\Catalog;
 
+use App\Infrastructure\Adapter\Catalog\Storage\S3ProductImageStorage;
 use App\Infrastructure\Persistence\Mongo\Catalog\CategoryDocument;
 use App\Infrastructure\Persistence\Mongo\Catalog\ProductDocument;
 use App\Infrastructure\Symfony\DataFixtures\DataFixturesTrait;
@@ -24,6 +25,7 @@ class ProductFixtures extends Fixture implements DependentFixtureInterface, Fixt
     public function __construct(
         #[Autowire(param: 'kernel.project_dir')]
         private readonly string $projectDir,
+        private readonly S3ProductImageStorage $imageStorage,
     ) {
     }
 
@@ -111,29 +113,22 @@ class ProductFixtures extends Fixture implements DependentFixtureInterface, Fixt
     }
 
     /**
-     * Les fixtures ecrivent des noms de fichiers ; sans les fichiers eux-memes, tous les
+     * Les fixtures ecrivent des noms de fichiers ; sans les objets eux-memes, tous les
      * `imageUrl` du catalogue de dev pointeraient vers des 404. Les visuels de reference
-     * vivent dans `assets/`, versionnes ; `public/uploads/` ne l'est pas.
+     * vivent dans `assets/images/`, versionnes, et sont deposes dans le bucket sous le nom
+     * stable de chaque produit : un rechargement reecrit les memes objets au lieu d'en accumuler.
+     *
+     * @param list<array{sourceImageName: string}> $products
      */
     private function publishSeedImages(array $products): void
     {
         $source = $this->projectDir . '/assets/images/catalog/product';
-        $destination = $this->projectDir . '/public/uploads/images/catalog/product';
-
-        if (!is_dir($source)) {
-            return;
-        }
-
-        if (!is_dir($destination) && !mkdir($destination, 0o775, true) && !is_dir($destination)) {
-            return;
-        }
 
         foreach ($products as $index => $product) {
-            $sourceFile = $product['sourceImageName'];
-            $file = md5('shop-fixture-product-' . $index) . '.jpg';
+            $sourceFile = $source . '/' . $product['sourceImageName'];
 
-            if (is_file($source . '/' . $sourceFile) && !is_file($destination . '/' . $file)) {
-                copy($source . '/' . $sourceFile, $destination . '/' . $file);
+            if (is_file($sourceFile)) {
+                $this->imageStorage->upload(md5('shop-fixture-product-' . $index) . '.jpg', $sourceFile);
             }
         }
     }

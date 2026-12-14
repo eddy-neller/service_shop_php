@@ -13,6 +13,7 @@ developpement : gateway Kong / localhost:20910 → service-shop (edge) → nginx
                               |
                               +── mongodb (replica set rs0)
                               +── redis
+                              +── s3 (emulateur, dev seulement)
 
 worker ───────────────────────┘
 ```
@@ -36,6 +37,7 @@ Varnish rejoint à la fois `edge` et `default`. Il vise donc nginx sous l'alias 
 | `worker` | consommateurs de l’outbox | même image que `app`, attend les mêmes dépendances |
 | `nginx` | proxy FastCGI, backend privé de Varnish | attend `app` |
 | `varnish` | cache HTTP public et réception des BAN | attend nginx |
+| `s3` | **override seulement** : émulateur S3 (Adobe S3Mock) du bucket des images | singleton, volume `s3_data` ; en production, un bucket S3 |
 
 MongoDB a une limite de 64 000 descripteurs : sans elle, `mongod` peut échouer avec
 `TooManyFilesOpen`. Son healthcheck initialise `rs0` à la première exécution, puis vérifie son état
@@ -90,6 +92,8 @@ Le fichier de base ne publie aucun port, ne monte pas le code de l’hôte et co
 `prod`. L’override local ajoute le port nginx (`NGINX_EXPOSED_PORT`, 20910 par défaut), les bind
 mounts, la cible `dev` et le réseau `edge`. Il publie aussi MongoDB, RabbitMQ et Redis, mais sur
 `127.0.0.1` seulement, sans quoi les conteneurs de `service_identity` les joindraient par la
-passerelle du bridge Docker. `docker-compose.prod.yaml` raccorde au contraire Varnish
+passerelle du bridge Docker. Il ajoute enfin l'émulateur S3 `s3` (port `127.0.0.1:20914`) et monte
+`docker/nginx/dev.d/`, qui relaie `/uploads/images/catalog/product/` vers lui : en production, les
+images passent par un CDN devant le bucket ([`image_storage.md`](image_storage.md)). `docker-compose.prod.yaml` raccorde au contraire Varnish
 à `edge`; `make up-prod` combine ce fichier avec la base. Une production n’emporte donc ni Composer,
 ni Xdebug, ni une dépendance au système de fichiers du développeur.

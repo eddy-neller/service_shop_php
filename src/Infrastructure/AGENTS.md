@@ -48,7 +48,7 @@
 | `Catalog\Port\CategoryRepositoryInterface` | `MongoCategoryRepository` | `Persistence/Mongo/Catalog/` |
 | `Catalog\Port\ProductRepositoryInterface` | `MongoProductRepository` | `Persistence/Mongo/Catalog/` |
 | `Catalog\Port\ProductImageUrlResolverInterface` | `ProductImageUrlResolver` | `Adapter/Catalog/Storage/` |
-| `Catalog\Port\ProductImageStorageInterface` | `ProductImageStorage` | `Adapter/Catalog/Storage/` |
+| `Catalog\Port\ProductImageStorageInterface` | `S3ProductImageStorage` | `Adapter/Catalog/Storage/` |
 | `Catalog\Port\ProductImageValidatorInterface` | `NativeProductImageValidator` | `Adapter/Catalog/Storage/` |
 
 Deux points contre-intuitifs dans ce tableau :
@@ -84,14 +84,22 @@ implémentation connaît le schéma**, voir « Où vit l'accès Mongo » plus ba
 `QueryCacheInterface` est un contrat interne **par test** : aucun use case ne consomme son adapter.
 `CacheableQueryInterface`, côté Application, décrit ce qui est cachable — jamais où ni comment.
 
-`ProductImageStorage` a une interface parce que les handlers de commande déposent puis, après un
-commit réussi, effacent les fichiers. Auparavant le dépôt vivait dans
+`ProductImageStorageInterface` existe parce que les handlers de commande déposent puis, après un
+commit réussi, effacent les images. Auparavant le dépôt vivait dans
 `MongoProductRepository::updateImage()` — un repository qui écrivait sur le disque, et un agrégat dont
 l'image changeait sans qu'il le sache, donc sans pouvoir enregistrer d'événement.
 
-Les images de produit reçoivent un nom aléatoire et une extension canonique dérivée du MIME vérifié ;
-le stockage fixe les permissions à `0644`. Un nom appartient à un seul produit, donc l'ancienne image
-peut être supprimée directement après le commit, sans comptage ni worker.
+Les images de produit reçoivent un nom aléatoire et une extension canonique dérivée du MIME vérifié,
+et vivent dans le **bucket S3 du service**, jamais sur le disque d'un conteneur : `nginx` ne voyait
+pas les fichiers écrits par `app` (`ARCHITECTURE.md`, blocage n°1). Un nom appartient à un seul
+produit et n'est jamais réécrit, donc l'ancienne image peut être supprimée directement après le
+commit, sans comptage ni worker, et chaque objet porte un `Cache-Control` immuable.
+
+`S3ProductImageStorage` est la seule implémentation chargée depuis `src/`, donc auto-aliasée.
+Le double `InMemoryProductImageStorage` vit dans `tests/` : seul `when@test` l'enregistre et
+déclare l'alias qui le substitue. Le client `S3Client` est construit par
+`Adapter/Storage/BoundedS3ClientFactory` (30 s par appel, tentatives comprises). Détail, dev et
+production : [`docs/image_storage.md`](../../docs/image_storage.md).
 
 > Avant de créer une interface dans `src/Application/…/Port`, vérifier qu'elle est bien injectée par
 > un handler ou un service applicatif. Sinon → `src/Infrastructure/`.
