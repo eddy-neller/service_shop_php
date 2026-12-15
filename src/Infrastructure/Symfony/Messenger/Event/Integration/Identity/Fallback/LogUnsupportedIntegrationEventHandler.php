@@ -2,9 +2,8 @@
 
 declare(strict_types=1);
 
-namespace App\Infrastructure\Symfony\Messenger\Event\Integration\Handler;
+namespace App\Infrastructure\Symfony\Messenger\Event\Integration\Identity\Fallback;
 
-use App\Infrastructure\Symfony\Messenger\Event\Integration\UnsupportedIntegrationEvent;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 

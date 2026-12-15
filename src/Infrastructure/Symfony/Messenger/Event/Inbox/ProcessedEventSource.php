@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Infrastructure\Symfony\Messenger\Event;
+namespace App\Infrastructure\Symfony\Messenger\Event\Inbox;
 
 /**
  * Provenance d'un evenement deja traite, et duree pendant laquelle il faut s'en souvenir.

@@ -2,8 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Infrastructure\Integration\Symfony\Messenger;
+namespace App\Tests\Infrastructure\Integration\Symfony\Messenger\Event\Integration;
 
+use App\Infrastructure\Symfony\Messenger\Event\Integration\Identity\UserIntegrationEventSerializer;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
@@ -22,7 +23,9 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
  */
 final class IntegrationHandlersWiringTest extends KernelTestCase
 {
-    private const string HANDLERS_NAMESPACE = 'App\\Infrastructure\\Symfony\\Messenger\\Event\\Integration\\Handler\\';
+    private const string INTEGRATION_NAMESPACE = 'App\\Infrastructure\\Symfony\\Messenger\\Event\\Integration\\';
+
+    private const string INTEGRATION_DIRECTORY = '/src/Infrastructure/Symfony/Messenger/Event/Integration/';
 
     /**
      * @param class-string $handler
@@ -38,12 +41,15 @@ final class IntegrationHandlersWiringTest extends KernelTestCase
      */
     public static function integrationHandlers(): iterable
     {
-        $files = glob(\dirname(__DIR__, 5) . '/src/Infrastructure/Symfony/Messenger/Event/Integration/Handler/*Handler.php');
+        // Un dossier par emetteur (`Identity/`), puis un par role : `Handler/` traduit, `Fallback/`
+        // acquitte ou conserve. Les deux injectent le serialiseur, les deux sont couverts.
+        $root = \dirname(__DIR__, 7) . self::INTEGRATION_DIRECTORY;
+        $files = glob($root . '*/*/*Handler.php');
         self::assertNotFalse($files);
         self::assertNotEmpty($files, 'Aucun handler d integration trouve : le chemin a-t-il change ?');
 
         foreach ($files as $file) {
-            $class = self::HANDLERS_NAMESPACE . basename($file, '.php');
+            $class = self::INTEGRATION_NAMESPACE . str_replace('/', '\\', substr($file, \strlen($root), -4));
             self::assertTrue(class_exists($class), $class);
 
             yield basename($file, '.php') => [$class];

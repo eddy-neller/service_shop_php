@@ -60,7 +60,7 @@ framework:
       # simplement ignore. D'ou 300 s, comme l'outbox.
       user_events:
         dsn: '%env(USER_EVENTS_TRANSPORT_DSN)%'
-        serializer: App\Infrastructure\Symfony\Messenger\Event\Integration\UserIntegrationEventSerializer
+        serializer: App\Infrastructure\Symfony\Messenger\Event\Integration\Identity\UserIntegrationEventSerializer
         failure_transport: failed_user_events
         retry_strategy:
           max_retries: 6

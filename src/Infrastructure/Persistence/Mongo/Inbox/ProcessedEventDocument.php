@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Persistence\Mongo\Inbox;
 
+use App\Infrastructure\Symfony\Messenger\Event\Inbox\ProcessedEventSource;
 use DateTimeImmutable;
 use Doctrine\ODM\MongoDB\Mapping\Attribute as MongoDB;
 

@@ -2,10 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Infrastructure\Symfony\Messenger\Event\Integration\Handler;
+namespace App\Infrastructure\Symfony\Messenger\Event\Integration\Identity\Fallback;
 
-use App\Infrastructure\Symfony\Messenger\Event\Integration\UndecodableIntegrationEvent;
-use App\Infrastructure\Symfony\Messenger\Event\Integration\UserIntegrationEventSerializer;
+use App\Infrastructure\Symfony\Messenger\Event\Integration\Identity\UserIntegrationEventSerializer;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Symfony\Component\Messenger\Exception\UnrecoverableMessageHandlingException;

@@ -2,8 +2,13 @@
 
 declare(strict_types=1);
 
-namespace App\Infrastructure\Symfony\Messenger\Event\Integration;
+namespace App\Infrastructure\Symfony\Messenger\Event\Integration\Identity;
 
+use App\Infrastructure\Symfony\Messenger\Event\Integration\Identity\Fallback\UndecodableIntegrationEvent;
+use App\Infrastructure\Symfony\Messenger\Event\Integration\Identity\Fallback\UnsupportedIntegrationEvent;
+use App\Infrastructure\Symfony\Messenger\Event\Integration\Identity\Message\UserCreatedByAdminIntegrationEvent;
+use App\Infrastructure\Symfony\Messenger\Event\Integration\Identity\Message\UserDeletedIntegrationEvent;
+use App\Infrastructure\Symfony\Messenger\Event\Integration\Identity\Message\UserRegisteredIntegrationEvent;
 use DateTimeImmutable;
 use Exception;
 use JsonException;

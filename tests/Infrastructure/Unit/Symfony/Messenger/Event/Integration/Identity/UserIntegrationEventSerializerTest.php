@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Infrastructure\Unit\Symfony\Messenger\Event\Integration;
+namespace App\Tests\Infrastructure\Unit\Symfony\Messenger\Event\Integration\Identity;
 
-use App\Infrastructure\Symfony\Messenger\Event\Integration\UndecodableIntegrationEvent;
-use App\Infrastructure\Symfony\Messenger\Event\Integration\UnsupportedIntegrationEvent;
-use App\Infrastructure\Symfony\Messenger\Event\Integration\UserCreatedByAdminIntegrationEvent;
-use App\Infrastructure\Symfony\Messenger\Event\Integration\UserDeletedIntegrationEvent;
-use App\Infrastructure\Symfony\Messenger\Event\Integration\UserIntegrationEvent;
-use App\Infrastructure\Symfony\Messenger\Event\Integration\UserIntegrationEventSerializer;
-use App\Infrastructure\Symfony\Messenger\Event\Integration\UserRegisteredIntegrationEvent;
+use App\Infrastructure\Symfony\Messenger\Event\Integration\Identity\Fallback\UndecodableIntegrationEvent;
+use App\Infrastructure\Symfony\Messenger\Event\Integration\Identity\Fallback\UnsupportedIntegrationEvent;
+use App\Infrastructure\Symfony\Messenger\Event\Integration\Identity\Message\UserCreatedByAdminIntegrationEvent;
+use App\Infrastructure\Symfony\Messenger\Event\Integration\Identity\Message\UserDeletedIntegrationEvent;
+use App\Infrastructure\Symfony\Messenger\Event\Integration\Identity\Message\UserIntegrationEvent;
+use App\Infrastructure\Symfony\Messenger\Event\Integration\Identity\Message\UserRegisteredIntegrationEvent;
+use App\Infrastructure\Symfony\Messenger\Event\Integration\Identity\UserIntegrationEventSerializer;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Messenger\Exception\MessageDecodingFailedException;

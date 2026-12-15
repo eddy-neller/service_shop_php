@@ -34,7 +34,7 @@ final class DependencyRule
 
     private const string PRESENTATION = 'App\Presentation';
 
-    private const string INTEGRATION_HANDLERS = 'App\Infrastructure\Symfony\Messenger\Event\Integration\Handler';
+    private const string INTEGRATION_HANDLERS = 'App\Infrastructure\Symfony\Messenger\Event\Integration\Identity\Handler';
 
     /**
      * Le Domain ne connaît que lui-même : PHP natif, ses contextes et le SharedKernel.

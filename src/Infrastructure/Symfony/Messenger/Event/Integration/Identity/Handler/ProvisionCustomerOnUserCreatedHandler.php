@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace App\Infrastructure\Symfony\Messenger\Event\Integration\Handler;
+namespace App\Infrastructure\Symfony\Messenger\Event\Integration\Identity\Handler;
 
 use App\Application\Customer\UseCase\Command\ProvisionCustomerForAccount\ProvisionCustomerForAccountCommand;
 use App\Application\Shared\CQRS\Command\CommandBusInterface;
-use App\Infrastructure\Symfony\Messenger\Event\Integration\UserCreatedByAdminIntegrationEvent;
-use App\Infrastructure\Symfony\Messenger\Event\Integration\UserIntegrationEvent;
-use App\Infrastructure\Symfony\Messenger\Event\Integration\UserRegisteredIntegrationEvent;
-use App\Infrastructure\Symfony\Messenger\Event\ProcessedEventLedgerInterface;
-use App\Infrastructure\Symfony\Messenger\Event\ProcessedEventSource;
+use App\Infrastructure\Symfony\Messenger\Event\Inbox\ProcessedEventLedgerInterface;
+use App\Infrastructure\Symfony\Messenger\Event\Inbox\ProcessedEventSource;
+use App\Infrastructure\Symfony\Messenger\Event\Integration\Identity\Message\UserCreatedByAdminIntegrationEvent;
+use App\Infrastructure\Symfony\Messenger\Event\Integration\Identity\Message\UserIntegrationEvent;
+use App\Infrastructure\Symfony\Messenger\Event\Integration\Identity\Message\UserRegisteredIntegrationEvent;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
 /**

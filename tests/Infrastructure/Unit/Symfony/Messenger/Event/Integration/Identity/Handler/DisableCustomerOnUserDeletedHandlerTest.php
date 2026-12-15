@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Infrastructure\Unit\Symfony\Messenger\Event\Integration\Handler;
+namespace App\Tests\Infrastructure\Unit\Symfony\Messenger\Event\Integration\Identity\Handler;
 
 use App\Application\Customer\UseCase\Command\DisableCustomerForAccount\DisableCustomerForAccountCommand;
 use App\Application\Shared\CQRS\Command\CommandBusInterface;
 use App\Application\Shared\CQRS\Command\CommandInterface;
-use App\Infrastructure\Symfony\Messenger\Event\Integration\Handler\DisableCustomerOnUserDeletedHandler;
-use App\Infrastructure\Symfony\Messenger\Event\Integration\UserDeletedIntegrationEvent;
-use App\Infrastructure\Symfony\Messenger\Event\ProcessedEventLedgerInterface;
-use App\Infrastructure\Symfony\Messenger\Event\ProcessedEventSource;
+use App\Infrastructure\Symfony\Messenger\Event\Inbox\ProcessedEventLedgerInterface;
+use App\Infrastructure\Symfony\Messenger\Event\Inbox\ProcessedEventSource;
+use App\Infrastructure\Symfony\Messenger\Event\Integration\Identity\Handler\DisableCustomerOnUserDeletedHandler;
+use App\Infrastructure\Symfony\Messenger\Event\Integration\Identity\Message\UserDeletedIntegrationEvent;
 use DateTimeImmutable;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;

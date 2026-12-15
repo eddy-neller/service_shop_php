@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Infrastructure\Persistence\Mongo\Inbox;
 
 use App\Application\Shared\Port\ClockInterface;
-use App\Infrastructure\Symfony\Messenger\Event\ProcessedEventLedgerInterface;
-use App\Infrastructure\Symfony\Messenger\Event\ProcessedEventSource;
+use App\Infrastructure\Symfony\Messenger\Event\Inbox\ProcessedEventLedgerInterface;
+use App\Infrastructure\Symfony\Messenger\Event\Inbox\ProcessedEventSource;
 use Doctrine\ODM\MongoDB\DocumentManager;
 use MongoDB\Collection;
 

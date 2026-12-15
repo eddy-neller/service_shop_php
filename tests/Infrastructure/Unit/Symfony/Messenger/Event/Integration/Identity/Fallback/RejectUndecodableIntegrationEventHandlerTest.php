@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Infrastructure\Unit\Symfony\Messenger\Event\Integration\Handler;
+namespace App\Tests\Infrastructure\Unit\Symfony\Messenger\Event\Integration\Identity\Fallback;
 
-use App\Infrastructure\Symfony\Messenger\Event\Integration\Handler\RejectUndecodableIntegrationEventHandler;
-use App\Infrastructure\Symfony\Messenger\Event\Integration\UndecodableIntegrationEvent;
-use App\Infrastructure\Symfony\Messenger\Event\Integration\UserIntegrationEventSerializer;
-use App\Infrastructure\Symfony\Messenger\Event\Integration\UserRegisteredIntegrationEvent;
+use App\Infrastructure\Symfony\Messenger\Event\Integration\Identity\Fallback\RejectUndecodableIntegrationEventHandler;
+use App\Infrastructure\Symfony\Messenger\Event\Integration\Identity\Fallback\UndecodableIntegrationEvent;
+use App\Infrastructure\Symfony\Messenger\Event\Integration\Identity\Message\UserRegisteredIntegrationEvent;
+use App\Infrastructure\Symfony\Messenger\Event\Integration\Identity\UserIntegrationEventSerializer;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\Exception\UnrecoverableMessageHandlingException;

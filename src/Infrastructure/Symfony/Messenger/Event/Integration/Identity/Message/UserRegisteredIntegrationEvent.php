@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Infrastructure\Symfony\Messenger\Event\Integration;
+namespace App\Infrastructure\Symfony\Messenger\Event\Integration\Identity\Message;
 
 /**
  * `identity.user.registered` — Un visiteur s'est inscrit lui-meme.

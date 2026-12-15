@@ -28,7 +28,7 @@
 - « Ports seulement » se lit au sens large : ce qu'Application expose comme **contrat** —
   `…\Port\*`, `Shared\CQRS\*` (buses, interfaces de messages, pour les adapters Messenger) et
   `…\ReadModel\*`. Jamais un use case (Command, Query, Handler) ni un service applicatif.
-- **Une exception, les handlers d'intégration** (`Symfony/Messenger/Event/Integration/Handler/`) :
+- **Une exception, les handlers d'intégration** (`Symfony/Messenger/Event/Integration/Identity/Handler/`) :
   adaptateurs d'entrée du bus, ils traduisent un fait de `service_identity` en **Command** qu'ils
   dispatchent sur `CommandBusInterface`. Ils peuvent nommer la Command, jamais son handler ni une Query.
 - Vérifié par `DependencyRule::testInfrastructureSeesOnlyApplicationContracts`,
@@ -195,21 +195,28 @@ code explicite est :
 
 ```text
 Symfony/Messenger/Event/
-├── ProcessedEventLedgerInterface.php   ← l'inbox : partagée par les deux branches
-├── ProcessedEventSource.php            ← ses deux cases : `bus.identity` et `outbox`
 ├── Domain/                             ← nos propres Domain Events, lus dans notre outbox
 │   ├── MongoDomainEventBus.php
 │   ├── PublishedDomainEventCollector.php
 │   └── Handler/
-└── Integration/                        ← ce que `service_identity` publie sur le bus
-    ├── UserIntegrationEvent.php + un type par événement du contrat
-    ├── UserIntegrationEventSerializer.php
-    └── Handler/
+├── Integration/                        ← les faits des autres services, un dossier par émetteur
+│   └── Identity/                       ← ce que `service_identity` publie sur le bus
+│       ├── UserIntegrationEventSerializer.php   la frontière : JSON du contrat → message
+│       ├── Message/                    le contrat, une classe par type
+│       ├── Handler/                    traduit un fait en Command du contexte Customer
+│       └── Fallback/                   type inconnu acquitté, corps invalide conservé
+└── Inbox/                              ← partagée par les deux branches
+    ├── ProcessedEventLedgerInterface.php
+    └── ProcessedEventSource.php        ses deux cases : `bus.identity` et `outbox`
 ```
 
+**Règle, la même dans les trois services** : rien ne se pose à plat dans `Event/`, et `tests/`
+reproduit cette arborescence. Un nouvel émetteur ajoute son dossier sous `Integration/` sans toucher
+aux autres.
+
 Les deux branches aboutissent sur le **même bus** (`event.bus`), par deux transports différents, et
-c'est pourquoi elles sont sœurs plutôt qu'étrangères. Ce qui est **au-dessus** d'elles est
-exactement ce qu'elles partagent : l'inbox, dont l'enum de provenance énumère les deux flux.
+c'est pourquoi elles sont sœurs plutôt qu'étrangères. Ce qu'elles partagent est rangé à part, dans
+`Inbox/` : le registre, dont l'enum de provenance énumère les deux flux.
 
 Ne pas les fondre : un message d'intégration n'est pas un Domain Event de ce service, et le
 confondre a des conséquences silencieuses — voir la section « Événements d'intégration » plus bas.

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Infrastructure\Unit\Symfony\Messenger\Event\Integration\Handler;
+namespace App\Tests\Infrastructure\Unit\Symfony\Messenger\Event\Integration\Identity\Fallback;
 
-use App\Infrastructure\Symfony\Messenger\Event\Integration\Handler\LogUnsupportedIntegrationEventHandler;
-use App\Infrastructure\Symfony\Messenger\Event\Integration\UnsupportedIntegrationEvent;
+use App\Infrastructure\Symfony\Messenger\Event\Integration\Identity\Fallback\LogUnsupportedIntegrationEventHandler;
+use App\Infrastructure\Symfony\Messenger\Event\Integration\Identity\Fallback\UnsupportedIntegrationEvent;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 

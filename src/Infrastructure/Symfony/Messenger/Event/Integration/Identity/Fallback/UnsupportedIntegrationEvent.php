@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Infrastructure\Symfony\Messenger\Event\Integration;
+namespace App\Infrastructure\Symfony\Messenger\Event\Integration\Identity\Fallback;
 
 /**
  * Message du bus que ce service ne sait pas traiter : type inconnu, ou version du contrat

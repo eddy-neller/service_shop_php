@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Infrastructure\Symfony\Messenger\Event\Integration;
+namespace App\Infrastructure\Symfony\Messenger\Event\Integration\Identity\Message;
 
 /**
  * `identity.user.deleted` — Le compte a ete supprime chez l'emetteur.

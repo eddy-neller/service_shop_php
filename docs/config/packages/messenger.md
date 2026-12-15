@@ -154,7 +154,7 @@ elle reste visible par l'avertissement journalisé à chaque essai.
 
 ```yaml
 dsn: '%env(USER_EVENTS_TRANSPORT_DSN)%'   # sqs://aws-local:4566/shop-user-events?…
-serializer: App\Infrastructure\Symfony\Messenger\Event\Integration\UserIntegrationEventSerializer
+serializer: App\Infrastructure\Symfony\Messenger\Event\Integration\Identity\UserIntegrationEventSerializer
 failure_transport: failed_user_events
 ```
 

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Infrastructure\Symfony\Messenger\Event\Integration;
+namespace App\Infrastructure\Symfony\Messenger\Event\Integration\Identity\Fallback;
 
 /**
  * Un message du bus qui viole le contrat, **conservé** au lieu d'être perdu.

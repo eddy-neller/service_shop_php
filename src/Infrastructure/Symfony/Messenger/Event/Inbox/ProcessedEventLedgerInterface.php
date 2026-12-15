@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Infrastructure\Symfony\Messenger\Event;
+namespace App\Infrastructure\Symfony\Messenger\Event\Inbox;
 
 /**
  * Inbox : memorise les couples (evenement, handler) deja traites.
