@@ -73,6 +73,7 @@ Le garde-fou vient de `service_identity`, où ces pièges ont été payés. Ils 
 
 `coverage-baseline.json` en est la seule mesure à jour : ce document n'en recopie pas les
 chiffres, qui vieilliraient au premier test ajouté. Au départ (2026-12-15), 96,9 % de `src/` est
-couvert. La dette touche toutes les couches : des accesseurs d'événements du Domain, quelques
-lignes en Application et Presentation, et surtout l'Infrastructure (outbox Mongo et son
-transport, repositories, commande `NbProductCommand`, transports tolérants).
+couvert. Le jour même, Domain, Application et Presentation passent à 100 % : la dette ne touche
+plus que l'Infrastructure (outbox Mongo et son transport, repositories, commande
+`NbProductCommand`, transports tolérants). Une ligne non couverte dans les trois autres couches
+est donc refusée, sans baseline à invoquer.

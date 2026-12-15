@@ -14,7 +14,5 @@
     "src/Infrastructure/Symfony/Messenger/Transport/DatabaseOutageTolerantTransport.php": 2,
     "src/Infrastructure/Symfony/Messenger/Transport/MongoOutboxTransport.php": 13,
     "src/Infrastructure/Symfony/Messenger/Transport/MongoOutboxTransportFactory.php": 1,
-    "src/Infrastructure/Symfony/Security/JwtAuthenticatedUser.php": 1,
-    "src/Presentation/Shared/Security/CustomerMeSecurityTrait.php": 3,
-    "src/Presentation/Shared/State/CollectionParameterNormalizerTrait.php": 1
+    "src/Infrastructure/Symfony/Security/JwtAuthenticatedUser.php": 1
 }

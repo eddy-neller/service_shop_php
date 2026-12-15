@@ -100,6 +100,37 @@ final class CategoryCollectionProviderTest extends TestCase
         $this->assertInstanceOf(CategoryResource::class, $result[0]);
     }
 
+    public function testItKeepsOnlyKnownSortDirections(): void
+    {
+        $queryBus = $this->createMock(QueryBusInterface::class);
+        $output = new CategoryList([], 0, 0);
+
+        $queryBus
+            ->expects($this->once())
+            ->method('dispatch')
+            ->willReturnCallback(function ($query) use ($output): CategoryList {
+                $this->assertInstanceOf(DisplayListCategoryQuery::class, $query);
+                $this->assertSame(['level' => 'DESC'], $query->orderBy, 'Une direction inconnue ou non textuelle est ignoree, pas transmise.');
+
+                return $output;
+            });
+
+        $provider = new CategoryCollectionProvider($queryBus, new CategoryResourcePresenter());
+
+        $provider->provide(
+            new GetCollection(name: 'shop-categories-col'),
+            context: [
+                'filters' => [
+                    'order' => [
+                        'title' => 'sideways',
+                        'level' => ' desc ',
+                        'nbProduct' => ['asc'],
+                    ],
+                ],
+            ],
+        );
+    }
+
     private function createCategory(): DomainCategory
     {
         return DomainCategory::reconstitute(
