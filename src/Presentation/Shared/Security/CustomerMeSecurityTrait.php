@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Presentation\Shared\Security;
 
-use ApiPlatform\Symfony\Security\Exception\AccessDeniedException;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Security\Core\User\UserInterface;
 
 /**
