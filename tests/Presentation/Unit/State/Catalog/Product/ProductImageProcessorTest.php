@@ -76,7 +76,7 @@ final class ProductImageProcessorTest extends TestCase
                 $this->assertInstanceOf(UpdateProductImageByAdminCommand::class, $command);
                 $this->assertSame($productId, $command->productId);
                 $this->assertInstanceOf(FileInterface::class, $command->imageFile);
-                $this->assertSame('product.jpg', $command->imageFile->getClientOriginalName());
+                $this->assertSame('image/jpeg', $command->imageFile->getMimeType());
                 $this->assertTrue($command->imageFile->isValid());
 
                 return $output;
@@ -160,18 +160,14 @@ final class ProductImageProcessorTest extends TestCase
         $mockFile = $this->createMock(UploadedFile::class);
         if ($shouldBeUsed) {
             $mockFile->expects($this->once())
-                ->method('getClientOriginalName')
-                ->willReturn('product.jpg');
-            $mockFile->expects($this->never())
-                ->method('getClientOriginalExtension');
+                ->method('getMimeType')
+                ->willReturn('image/jpeg');
             $mockFile->expects($this->once())
                 ->method('isValid')
                 ->willReturn(true);
         } else {
             $mockFile->expects($this->never())
-                ->method('getClientOriginalName');
-            $mockFile->expects($this->never())
-                ->method('getClientOriginalExtension');
+                ->method('getMimeType');
             $mockFile->expects($this->never())
                 ->method('isValid');
         }

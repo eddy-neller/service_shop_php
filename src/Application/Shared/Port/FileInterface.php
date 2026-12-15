@@ -15,9 +15,5 @@ interface FileInterface
 
     public function getSize(): int;
 
-    public function getClientOriginalName(): string;
-
-    public function getExtension(): string;
-
     public function isValid(): bool;
 }

@@ -5,13 +5,12 @@ declare(strict_types=1);
 namespace App\Presentation\Shared\Adapter;
 
 use App\Application\Shared\Port\FileInterface;
-use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 final readonly class SymfonyFileAdapter implements FileInterface
 {
     public function __construct(
-        private File $file,
+        private UploadedFile $file,
     ) {
     }
 
@@ -34,30 +33,8 @@ final readonly class SymfonyFileAdapter implements FileInterface
         return is_int($size) ? $size : 0;
     }
 
-    public function getClientOriginalName(): string
-    {
-        if ($this->file instanceof UploadedFile) {
-            return $this->file->getClientOriginalName();
-        }
-
-        return $this->file->getFilename();
-    }
-
-    public function getExtension(): string
-    {
-        if ($this->file instanceof UploadedFile) {
-            return $this->file->getClientOriginalExtension();
-        }
-
-        return $this->file->getExtension();
-    }
-
     public function isValid(): bool
     {
-        if ($this->file instanceof UploadedFile) {
-            return $this->file->isValid();
-        }
-
-        return $this->file->isFile();
+        return $this->file->isValid();
     }
 }
