@@ -1,5 +1,4 @@
 {
-    "src/Application/Customer/UseCase/Query/DisplayListAddress/DisplayListAddressQueryHandler.php": 1,
     "src/Infrastructure/Adapter/Catalog/Storage/S3ProductImageStorage.php": 1,
     "src/Infrastructure/Adapter/Encoder/MultipartDecoder.php": 3,
     "src/Infrastructure/Persistence/Mongo/Catalog/MongoCategoryRepository.php": 3,

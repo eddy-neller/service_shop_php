@@ -38,9 +38,8 @@ final readonly class DisplayListAddressQueryHandler implements QueryHandlerInter
         $this->applyOrdering($addresses, $query->orderBy);
 
         $totalItems = count($addresses);
-        $totalPages = $pagination->itemsPerPage > 0
-            ? (int) ceil($totalItems / $pagination->itemsPerPage)
-            : 1;
+        // `Pagination` garantit au moins un element par page : la division est toujours definie.
+        $totalPages = (int) ceil($totalItems / $pagination->itemsPerPage);
 
         $page = array_slice(
             $addresses,
