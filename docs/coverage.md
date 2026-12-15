@@ -1,0 +1,78 @@
+# Couverture des tests : le garde-fou
+
+> **En bref.** À chaque commit (GrumPHP) et dans la CI, toute la suite tourne avec couverture, puis
+> `bin/coverage-check` exige que **chaque ligne exécutable de `src/` soit couverte**. Deux sortes
+> d'exceptions seulement, toutes deux écrites dans le dépôt : les exceptions **définitives**
+> (code qui n'est pas de la production, déclaré dans `phpunit.dist.xml` ou par
+> `@codeCoverageIgnore`), et la **dette** (code de production pas encore testé, listée fichier par
+> fichier dans `coverage-baseline.json`), qui ne peut que baisser.
+>
+> Sources : [`bin/coverage`](../bin/coverage), [`bin/coverage-check`](../bin/coverage-check),
+> [`tests/Coverage/CoverageGate.php`](../tests/Coverage/CoverageGate.php),
+> [`coverage-baseline.json`](../coverage-baseline.json).
+
+## Ce que le garde-fou refuse
+
+| Situation | Verdict |
+|---|---|
+| Un fichier absent de la baseline a une ligne non couverte | **refusé** — tout code nouveau est couvert à 100 % |
+| Un fichier de la baseline a plus de lignes non couvertes que tolérées | **refusé** — la dette ne grossit pas |
+| Un fichier de la baseline a **moins** de lignes non couvertes que tolérées | **refusé** — baisser l'entrée (`make coverage-baseline`) |
+| Une entrée de la baseline désigne un fichier qui n'est plus mesuré | **refusé** — retirer l'entrée |
+| Rapport absent ou vide (pas de pilote de couverture) | **refusé** — jamais lu comme « tout est couvert » |
+
+La troisième ligne est voulue. Une baseline plus large que la réalité laisserait une marge : le
+test ajouté aujourd'hui servirait à cacher la ligne non testée de demain, sans que rien ne le
+signale.
+
+## Où mettre une exception
+
+1. **Un dossier entier qui n'est pas du code de production** → `<exclude>` du `<source>` de
+   `phpunit.dist.xml`, avec un commentaire qui dit pourquoi. Aujourd'hui : les fixtures de dev et
+   `src/Kernel.php`.
+2. **Une ligne ou une méthode intestable** → `@codeCoverageIgnore` (ou le couple
+   `// @codeCoverageIgnoreStart` / `// @codeCoverageIgnoreEnd`), avec la raison sur la même ligne
+   ou juste au-dessus. PHPUnit retire ces lignes du rapport.
+3. **Du code de production pas encore testé** → c'est de la dette, pas une exception : il reste
+   dans `coverage-baseline.json`, qui se régénère par `make coverage-baseline`. La relecture du diff
+   de ce fichier est le contrôle : une entrée qui **monte** dans une MR doit se justifier.
+
+## Commandes
+
+```bash
+make coverage-check      # toute la suite avec couverture, puis le garde-fou
+make coverage-baseline   # idem, puis réécrit coverage-baseline.json d'après la mesure
+make unit-coverage       # rapport HTML dans coverage/, pour trouver les lignes
+```
+
+`bin/coverage` est **le seul point d'entrée** : `make`, GrumPHP (tâche `phpunit_coverage`, qui
+remplace la tâche `phpunit`) et le job `phpunit` de la CI l'appellent tous. Mesurer autrement à un
+seul de ces endroits, c'est obtenir un autre chiffre, et une baseline juste en local refusée en CI.
+
+## Pièges déjà payés
+
+Le garde-fou vient de `service_identity`, où ces pièges ont été payés. Ils valent ici aussi.
+
+- **Le cache du conteneur doit être chaud avant la mesure.** `getSubscribedEvents()` ne tourne
+  qu'à la compilation du conteneur : cache froid (la CI, toujours), ces lignes passent pour
+  couvertes ; cache chaud (le poste de dev, presque toujours), non. Même révision, deux mesures.
+  `bin/coverage` lance donc `cache:warmup` d'abord : le code qui ne tourne qu'à la compilation
+  n'est jamais compté comme testé.
+- **Le même pilote partout : Xdebug.** PCOV et Xdebug ne comptent pas les mêmes lignes — un
+  `continue;` en fin de branche, par exemple. L'image `ci` embarque donc Xdebug, éteint comme en
+  `dev`, et `bin/coverage` l'allume par `XDEBUG_MODE=coverage`. Après une montée de version de
+  Xdebug dans `dev`, reconstruire l'image `ci` (`make ci-image-push`).
+- **Un fournisseur de données n'est pas mesuré.** PHPUnit ne collecte pas la couverture pendant un
+  `#[DataProvider]` : un objet construit là semble jamais construit. Le construire dans le test
+  (le fournisseur rend une closure).
+- **Avant de tester une méthode non couverte, vérifier qu'elle sert.** Dans identity comme ici,
+  `FileInterface` portait deux méthodes que rien n'appelait : les retirer valait mieux que les
+  tester.
+
+## Où en est la dette
+
+`coverage-baseline.json` en est la seule mesure à jour : ce document n'en recopie pas les
+chiffres, qui vieilliraient au premier test ajouté. Au départ (2026-12-15), 96,9 % de `src/` est
+couvert. La dette touche toutes les couches : des accesseurs d'événements du Domain, quelques
+lignes en Application et Presentation, et surtout l'Infrastructure (outbox Mongo et son
+transport, repositories, commande `NbProductCommand`, transports tolérants).

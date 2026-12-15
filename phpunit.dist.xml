@@ -111,6 +111,10 @@
         <testsuite name="api.jwt">
             <file>tests/Presentation/Api/Shared/JwtAuthenticationTest.php</file>
         </testsuite>
+
+        <testsuite name="tooling.coverage">
+            <directory>tests/Coverage</directory>
+        </testsuite>
     </testsuites>
 
     <source ignoreSuppressionOfDeprecations="true"

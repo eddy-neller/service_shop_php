@@ -11,7 +11,15 @@ grumphp:
     phpcsfixer:
       cache_file: .php-cs-fixer.cache
       config: .php-cs-fixer.dist.php
-    phpunit: ~
+    # Toute la suite, avec couverture, puis le garde-fou : chaque ligne de src/ couverte, sauf
+    # ce que coverage-baseline.json tolère encore (docs/coverage.md). Remplace la tâche
+    # `phpunit`, pour ne pas jouer la suite deux fois. xml et json : phpunit.dist.xml et la baseline.
+    phpunit_coverage:
+      scripts:
+        - ["-c", "bin/coverage"]
+      triggered_by: [php, xml, json]
+      metadata:
+        task: shell
     phpmd:
       whitelist_patterns: ["src"]
       exclude: ["tests"]

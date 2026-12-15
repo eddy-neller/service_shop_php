@@ -1,0 +1,66 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/*
+ * Vérifie la couverture de `src/` contre `coverage-baseline.json` — voir docs/coverage.md.
+ *
+ *   bin/coverage-check <clover.xml>                      échoue sur tout écart à la baseline
+ *   bin/coverage-check <clover.xml> --update-baseline    réécrit la baseline d'après le rapport
+ *
+ * Le rapport vient de `XDEBUG_MODE=coverage vendor/bin/phpunit --coverage-clover <clover.xml>` :
+ * c'est ce qu'enchaînent `make coverage-check`, GrumPHP et la CI.
+ */
+
+use App\Tests\Coverage\CoverageGate;
+
+$projectDir = dirname(__DIR__);
+require $projectDir . '/vendor/autoload.php';
+
+$cloverPath = $argv[1] ?? '';
+$update = in_array('--update-baseline', $argv, true);
+$baselinePath = $projectDir . '/coverage-baseline.json';
+
+if ('' === $cloverPath || !is_file($cloverPath)) {
+    fwrite(STDERR, sprintf("Rapport Clover introuvable : « %s ». Les tests ont-ils tourné avec un pilote de couverture ?\n", $cloverPath));
+    exit(2);
+}
+
+$gate = new CoverageGate($projectDir);
+$clover = (string) file_get_contents($cloverPath);
+
+try {
+    $uncovered = $gate->uncoveredLines($clover);
+} catch (RuntimeException $exception) {
+    fwrite(STDERR, $exception->getMessage() . "\n");
+    exit(2);
+}
+
+foreach ($gate->coverageByLayer($uncovered, $gate->statements($clover)) as $layer => $percent) {
+    printf("  %-20s %5.1f %%\n", $layer, $percent);
+}
+
+if ($update) {
+    $baseline = $gate->baselineFor($uncovered);
+    file_put_contents($baselinePath, json_encode((object) $baseline, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n");
+    printf("\ncoverage-baseline.json réécrite : %d fichier(s) encore incomplet(s).\n", count($baseline));
+    exit(0);
+}
+
+/** @var array<string, int> $baseline */
+$baseline = is_file($baselinePath)
+    ? json_decode((string) file_get_contents($baselinePath), true, 512, JSON_THROW_ON_ERROR)
+    : [];
+
+$violations = $gate->violations($uncovered, $baseline);
+
+if ([] === $violations) {
+    printf("\nCouverture conforme : %d fichier(s) toléré(s) par la baseline, tous les autres à 100 %%.\n", count($baseline));
+    exit(0);
+}
+
+fwrite(STDERR, "\nCouverture non conforme :\n  - " . implode("\n  - ", $violations) . "\n\n");
+fwrite(STDERR, "Ajouter les tests manquants. Une exception définitive se déclare par @codeCoverageIgnore\n");
+fwrite(STDERR, "(avec sa raison) ou dans le <source> de phpunit.dist.xml — voir docs/coverage.md.\n");
+exit(1);

@@ -123,12 +123,20 @@ RUN { \
 # Elle part de `base` plutot que d'un Dockerfile a part : les tests tournent sur
 # exactement les extensions PHP de l'image deployee, sans copie a tenir a jour.
 #
-# Le code n'y est pas copie : le runner clone le depot dans le job. Composer
-# seulement — ni Xdebug (aucun job ne mesure la couverture), ni outil de diagnostic.
+# Le code n'y est pas copie : le runner clone le depot dans le job. Composer et
+# Xdebug seulement — aucun outil de diagnostic.
+#
+# Xdebug, eteint, mesure la couverture du job `phpunit` (bin/coverage). Le meme pilote
+# qu'en `dev`, et pas PCOV : les deux ne comptent pas les memes lignes (un `continue;`,
+# par exemple), et la CI refuserait une baseline juste en local. Hors de `prod`.
 # ==============================================================================
 FROM base AS ci
 
 COPY --from=composer:2.10.2 /usr/bin/composer /usr/bin/composer
+
+RUN pecl install xdebug \
+    && docker-php-ext-enable xdebug \
+    && echo "xdebug.mode=off" > /usr/local/etc/php/conf.d/xdebug-mode.ini
 
 # Le runner execute ses propres commandes shell : ni la preparation des droits de
 # l'entrypoint, ni supervisord n'ont de sens dans un job.

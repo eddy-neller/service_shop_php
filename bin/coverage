@@ -1,0 +1,27 @@
+#!/bin/sh
+#
+# Joue toute la suite avec couverture, puis le garde-fou bin/coverage-check — docs/coverage.md.
+#
+#   bin/coverage                     échoue si src/ est moins couvert que coverage-baseline.json ne le tolère
+#   bin/coverage --update-baseline   réécrit coverage-baseline.json d'après la mesure
+#
+# Seul point d'entrée : `make coverage-check`, GrumPHP et la CI l'appellent tous, pour mesurer de
+# la même façon partout, avec le même pilote : Xdebug, éteint par défaut dans les images `dev` et
+# `ci`, allumé ici par XDEBUG_MODE.
+set -eu
+
+cd "$(dirname "$0")/.."
+clover=var/coverage/clover.xml
+
+# Cache du conteneur chaud AVANT la mesure. Sinon, le code qui ne tourne qu'à la compilation du
+# conteneur (`getSubscribedEvents()`, par exemple) passe pour couvert quand le cache est froid — la
+# CI, toujours — et pour non couvert sinon : la même révision donnerait deux mesures.
+php bin/console cache:warmup --env=test --quiet
+
+rm -f "$clover"
+XDEBUG_MODE=coverage vendor/bin/phpunit \
+    --configuration phpunit.dist.xml \
+    --display-warnings --display-deprecations --display-phpunit-deprecations --display-notices \
+    --coverage-clover "$clover"
+
+exec bin/coverage-check "$clover" "$@"

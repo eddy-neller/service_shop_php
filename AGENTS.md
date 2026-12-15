@@ -343,8 +343,9 @@ qu'un deploiement ne prend pas. C'est ce qui remplace les anciens « Commenter l
 production » — une consigne qu'il fallait penser a appliquer devient une propriete du fichier.
 **Ne pas remettre de reglage de developpement dans le fichier de base.**
 
-Le Dockerfile suit le meme decoupage : `base` → `vendor` → `prod` / `dev` / `ci`. **Xdebug,
-`nano`, `telnet` et `ping` ne sont que dans `dev` ; Composer, dans `dev` et `ci`** ; l'etape `vendor`
+Le Dockerfile suit le meme decoupage : `base` → `vendor` → `prod` / `dev` / `ci`. **`nano`,
+`telnet` et `ping` ne sont que dans `dev` ; Xdebug et Composer, dans `dev` et `ci`** — Xdebug, eteint,
+pour mesurer la couverture en CI avec le meme pilote qu'en dev ([`docs/coverage.md`](docs/coverage.md)) ; l'etape `vendor`
 lance `composer install --no-dev` dans l'image, ce qui rend l'artefact reproductible et independant
 du poste qui l'a construit. Mesure : 1,80 Go avant, **769 Mo** en `prod`, contexte de build
 **1,1 Go → 5,9 Mo**.
@@ -551,6 +552,8 @@ make network          # cree `en_shop_php_edge` s'il est absent (idempotent, app
 make unit             # toute la suite
 make unit-suite s=... # une suite (cf. phpunit.dist.xml)
 make unit-coverage    # coverage HTML dans coverage/
+make coverage-check   # suite + garde-fou de couverture (aussi lance par GrumPHP et la CI)
+make coverage-baseline # reecrit coverage-baseline.json (la dette ne peut que baisser)
 make unit-filter f=...# une classe ou une methode
 make bash-app
 make bash-db          # shell mongosh
@@ -615,6 +618,7 @@ Regles :
 | `api.order.cart` | `tests/Presentation/Api/Ordering/CartTest.php` | **oui** |
 | `api.health` | `tests/Presentation/Api/Shared/HealthTest.php` | non |
 | `api.jwt` | `tests/Presentation/Api/Shared/JwtAuthenticationTest.php` | non |
+| `tooling.coverage` | `tests/Coverage` | non |
 
 `infra.symfony.messenger` cite `DocumentManager` sans toucher Mongo : `MongoDomainEventBusTest` le
 mocke. C'est l'usage reel qui classe une suite, pas les imports.
@@ -764,6 +768,8 @@ C=$(reads); echo "miss=$((B-A)) hit=$((C-B))"   # miss > 0, hit = 0
 - [ ] Toute suite declaree dans un `phpunit.xml` local existe aussi dans `phpunit.dist.xml`.
 - [ ] Aucun reglage de developpement (port publie, bind mount, Xdebug) dans `docker-compose.yaml`.
 - [ ] Ni Xdebug ni Composer dans l'etape `prod` du Dockerfile.
+- [ ] `make coverage-check` vert : aucune ligne nouvelle sans test, et `coverage-baseline.json`
+      n'a pas monte sans raison ecrite dans la MR. Regles : [`docs/coverage.md`](docs/coverage.md).
 - [ ] `public/bundles/` et `config/jwt/public.pem` ne sont **pas** exclus par `.dockerignore`.
 - [ ] Aucun `container_name` sur `app`, `worker` ou `nginx` — ils doivent rester replicables.
 - [ ] `app` et `worker` partagent la meme image (ancre `&app_image`), jamais deux Dockerfile.

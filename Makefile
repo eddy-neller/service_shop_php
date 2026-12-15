@@ -305,6 +305,16 @@ unit-suite:
 unit-coverage:
 	@$(APP) sh -c "XDEBUG_MODE=coverage vendor/bin/phpunit --configuration phpunit.dist.xml --coverage-html coverage/"
 
+## Run the whole suite with coverage, then fail if src/ is less covered than coverage-baseline.json allows
+.PHONY: coverage-check
+coverage-check:
+	@$(APP) sh -c "bin/coverage"
+
+## Rewrite coverage-baseline.json from the last run (lower it once tests are added; never to hide a regression)
+.PHONY: coverage-baseline
+coverage-baseline:
+	@$(APP) sh -c "bin/coverage --update-baseline"
+
 ## Analyse statique PHPStan
 .PHONY: stan
 stan:
