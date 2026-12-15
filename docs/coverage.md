@@ -56,8 +56,14 @@ Le garde-fou vient de `service_identity`, où ces pièges ont été payés. Ils 
 - **Le cache du conteneur doit être chaud avant la mesure.** `getSubscribedEvents()` ne tourne
   qu'à la compilation du conteneur : cache froid (la CI, toujours), ces lignes passent pour
   couvertes ; cache chaud (le poste de dev, presque toujours), non. Même révision, deux mesures.
-  `bin/coverage` lance donc `cache:warmup` d'abord : le code qui ne tourne qu'à la compilation
-  n'est jamais compté comme testé.
+  `bin/coverage` lance donc `cache:clear` d'abord, qui le reconstruit puis le réchauffe : le code
+  qui ne tourne qu'à la compilation n'est jamais compté comme testé.
+- **Le cache de `test` ne se met jamais à jour seul.** L'environnement tourne en `debug=false` :
+  Symfony n'y surveille aucun fichier. Après un changement de branche, l'ancien conteneur décrit
+  encore l'autre — vécu le 2026-12-15 dans community, deux erreurs `Class "…MemberResource" does
+  not exist` sur une branche qui n'avait jamais eu cette classe. `cache:warmup` complète un cache
+  périmé sans le jeter ; c'est pourquoi `bin/coverage` lance `cache:clear`. Pour un `make unit`
+  après un `git switch` : `make console c="cache:clear --env=test"`.
 - **Le même pilote partout : Xdebug.** PCOV et Xdebug ne comptent pas les mêmes lignes — un
   `continue;` en fin de branche, par exemple. L'image `ci` embarque donc Xdebug, éteint comme en
   `dev`, et `bin/coverage` l'allume par `XDEBUG_MODE=coverage`. Après une montée de version de

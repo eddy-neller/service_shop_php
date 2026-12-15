@@ -13,10 +13,16 @@ set -eu
 cd "$(dirname "$0")/.."
 clover=var/coverage/clover.xml
 
-# Cache du conteneur chaud AVANT la mesure. Sinon, le code qui ne tourne qu'à la compilation du
-# conteneur (`getSubscribedEvents()`, par exemple) passe pour couvert quand le cache est froid — la
-# CI, toujours — et pour non couvert sinon : la même révision donnerait deux mesures.
-php bin/console cache:warmup --env=test --quiet
+# Cache du conteneur RECONSTRUIT, puis chaud, AVANT la mesure.
+# - Reconstruit : `test` tourne en `debug=false`, Symfony n'y surveille aucun fichier. Après un
+#   changement de branche, l'ancien cache décrit encore l'autre branche (une ressource API Platform
+#   disparue, un service au constructeur changé) : la suite échoue sur du code qui n'existe plus, ou
+#   passe sur un conteneur qui ne correspond plus au code. `cache:warmup` complète l'ancien cache
+#   sans le jeter ; `cache:clear` le jette.
+# - Chaud : sinon, le code qui ne tourne qu'à la compilation du conteneur (`getSubscribedEvents()`,
+#   par exemple) passe pour couvert quand le cache est froid — la CI, toujours — et pour non
+#   couvert sinon : la même révision donnerait deux mesures. `cache:clear` le réchauffe.
+php bin/console cache:clear --env=test --quiet
 
 rm -f "$clover"
 XDEBUG_MODE=coverage vendor/bin/phpunit \
