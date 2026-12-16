@@ -6,6 +6,7 @@ namespace App\Tests\Presentation\Api\Catalog;
 
 use App\Infrastructure\Persistence\Mongo\Catalog\CategoryDocument as Category;
 use App\Infrastructure\Persistence\Mongo\Catalog\ProductDocument as Product;
+use App\Tests\Infrastructure\Double\Storage\InMemoryProductImageStorage;
 use App\Tests\Presentation\Api\BaseTest;
 use Faker\Factory;
 use Generator;
@@ -36,6 +37,7 @@ final class ProductTest extends BaseTest
 
     protected function seedTestData(): void
     {
+        InMemoryProductImageStorage::reset();
         $this->seedCatalogTestData();
     }
 
@@ -702,6 +704,22 @@ final class ProductTest extends BaseTest
         );
     }
 
+    public function testUploadImageProductReplacesThePreviousOne(): void
+    {
+        $first = $this->uploadImage();
+        $second = $this->uploadImage();
+
+        $this->assertMatchesRegularExpression('#^/uploads/images/catalog/product/[a-f0-9]{32}\.jpg$#', $second);
+        $this->assertNotSame($first, $second);
+        $this->assertFalse(InMemoryProductImageStorage::has(basename($first)));
+        $this->assertTrue(InMemoryProductImageStorage::has(basename($second)));
+
+        // Le produit relu porte la nouvelle image. La purge du cache n'est pas prouvee ici (cache
+        // `array` par noyau en test) : `CacheInvalidationMiddlewareTest` la couvre.
+        $product = $this->testSuccess(Request::METHOD_GET, $this->iri, [], Response::HTTP_OK);
+        $this->assertSame($second, $product['imageUrl'] ?? null);
+    }
+
     /**
      * Images refusees par le validateur de l'Infrastructure, avec le message attendu. Le DTO
      * ne verifie que la presence du fichier : tout le reste se joue ici.
@@ -824,6 +842,20 @@ final class ProductTest extends BaseTest
             $options,
             $exception
         );
+    }
+
+    private function uploadImage(): string
+    {
+        $result = $this->testSuccess(
+            Request::METHOD_POST,
+            $this->iri . '/image',
+            $this->imageOptions(self::PLACEHOLDERS['IMAGES']['PRODUCT']),
+            Response::HTTP_OK,
+        );
+        $url = $result['imageUrl'] ?? null;
+        self::assertIsString($url);
+
+        return $url;
     }
 
     /**
