@@ -695,7 +695,7 @@ final class ProductTest extends BaseTest
             Request::METHOD_POST,
             $this->iri . '/image',
             $this->imageOptions($image),
-            Response::HTTP_CREATED,
+            Response::HTTP_OK,
             [
                 BaseTest::ASSERTION_TYPE['NOT_NULL'] => ['imageUrl'],
             ],

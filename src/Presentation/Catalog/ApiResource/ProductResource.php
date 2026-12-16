@@ -135,8 +135,10 @@ use Symfony\Component\Serializer\Attribute\Groups;
             uriTemplate: '/products/{id}/image',
             inputFormats: ['multipart' => ['multipart/form-data']],
             requirements: ['id' => RouteRequirements::UUID],
+            // Remplace l'image, ne cree aucune ressource : 200, pas le 201 d'un POST par defaut.
+            status: 200,
             openapi: new Model\Operation(
-                summary: 'Creates the Image of a Shop Product resource',
+                summary: 'Replaces the image of a Shop Product resource',
                 requestBody: new RequestBody(
                     content: new ArrayObject([
                         'multipart/form-data' => [
