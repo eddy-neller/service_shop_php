@@ -13,6 +13,10 @@
 - Vérifié par `DependencyRule::testApplicationDependsOnlyOnDomainAndItself` (`make stan`) : liste blanche
   `App\Application` + `App\Domain` + PHP natif. Attributs et docblocks compris — un `#[AsMessageHandler]`
   ou un `@param LoggerInterface` est refusé comme un `use`.
+- **Aucune URL publique de fichier** : un `*UrlResolverInterface` n'est injecté que par les presenters.
+  Le read model porte le **nom** du fichier ; l'URL, qui dépend du déploiement (chemin relayé par nginx,
+  puis CDN), entrerait sinon dans le cache des queries et survivrait à un changement d'hôte public.
+  Vérifié par `DependencyRule::testApplicationNeverResolvesPublicUrls`.
 
 ---
 

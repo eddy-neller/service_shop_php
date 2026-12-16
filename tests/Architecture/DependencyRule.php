@@ -65,6 +65,20 @@ final class DependencyRule
     }
 
     /**
+     * Une URL publique de fichier dépend du déploiement (chemin relayé par nginx, puis CDN) : seule la
+     * Presentation la construit, par un `*UrlResolverInterface`. Un handler qui la mettrait dans un
+     * read model la ferait entrer dans le cache, où elle survivrait à un changement d'hôte public.
+     */
+    public function testApplicationNeverResolvesPublicUrls(): Rule
+    {
+        return PHPat::rule()
+            ->classes(Selector::inNamespace(self::APPLICATION))
+            ->shouldNot()->dependOn()
+            ->classes(Selector::classname('/^App\\\Application\\\[A-Za-z]+\\\Port\\\[A-Za-z]+UrlResolverInterface$/', true))
+            ->because("Le read model porte le nom du fichier, le presenter en construit l'URL (src/Application/AGENTS.md).");
+    }
+
+    /**
      * L'Infrastructure implémente des contrats : elle ne voit d'Application que ce qui en est un.
      * Jamais un use case, jamais un service applicatif. Les handlers d'intégration, adaptateurs
      * d'entrée du bus, ont leur propre règle juste en dessous.
