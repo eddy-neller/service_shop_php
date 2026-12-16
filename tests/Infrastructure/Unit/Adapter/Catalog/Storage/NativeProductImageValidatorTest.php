@@ -77,6 +77,20 @@ final class NativeProductImageValidatorTest extends TestCase
         $this->validator(minDimension: 1, maxDimension: 1)->validate($file);
     }
 
+    public function testValidateRejectsAFailedUploadEvenWithContent(): void
+    {
+        // Un envoi interrompu ou coupé par PHP (`upload_max_filesize`) : la taille n'est pas nulle,
+        // c'est `isValid()` seul qui doit le refuser.
+        $file = $this->createStub(FileInterface::class);
+        $file->method('isValid')->willReturn(false);
+        $file->method('getSize')->willReturn(100);
+
+        $this->expectException(InvalidProductImageException::class);
+        $this->expectExceptionMessage('No product image file provided.');
+
+        $this->validator()->validate($file);
+    }
+
     public function testValidateRejectsEmptyAndTooLargeFiles(): void
     {
         $empty = $this->createFile($this->createTempFile(''), 'image/png', 0);
