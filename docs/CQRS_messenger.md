@@ -25,6 +25,70 @@ command.bus / query.bus                              Symfony Messenger
 L'Application ne dépend pas de Symfony. Les adapters de bus, l'extraction du résultat et les
 middlewares Messenger sont confinés à `src/Infrastructure/Messenger/CQRS/`.
 
+## Pourquoi les interfaces des bus sont dans l'Application
+
+> Sources : [`CommandBusInterface`](../src/Application/Shared/CQRS/Command/CommandBusInterface.php),
+> [`QueryBusInterface`](../src/Application/Shared/CQRS/Query/QueryBusInterface.php), leurs adaptateurs
+> [`MessengerCommandBus`](../src/Infrastructure/Symfony/Messenger/CQRS/MessengerCommandBus.php) et
+> [`MessengerQueryBus`](../src/Infrastructure/Symfony/Messenger/CQRS/MessengerQueryBus.php), la règle de
+> dépendance [`DependencyRule`](../tests/Architecture/DependencyRule.php).
+
+### L'idée, en clair
+
+On pourrait croire que `CommandBusInterface` devrait vivre à côté de `MessengerCommandBus`, dans
+l'Infrastructure : « le bus avec le bus ». C'est l'inverse. **Une interface appartient à la couche qui
+s'en sert, pas à celle qui l'implémente.**
+
+Les deux bus sont la porte d'entrée de l'Application :
+
+- la Presentation (processors et providers API Platform) y dépose une Command ou une Query ;
+- les handlers d'intégration (`ProvisionCustomerOnUserCreatedHandler`,
+  `DisableCustomerOnUserDeletedHandler`) y déposent la Command qui traduit un fait de
+  `service_identity`.
+
+Le contrat « voici ce que l'Application accepte » lui appartient donc. Messenger n'est qu'une
+manière de le tenir : c'est un adaptateur, il va dans l'Infrastructure.
+
+```text
+Presentation      handlers d'intégration (Commands seulement)
+      │                    │
+      └─────────┬──────────┘
+                │ utilisent
+                ▼
+CommandBusInterface / QueryBusInterface      Application
+                ▲
+                │ implémentent
+MessengerCommandBus / MessengerQueryBus      Infrastructure
+```
+
+Toutes les flèches vont vers l'Application : c'est la règle de dépendance. Ranger l'interface à côté
+de son implémentation, c'est ranger par sorte technique ; la Clean Architecture range par sens de
+dépendance.
+
+### Ce qui casserait en les déplaçant dans l'Infrastructure
+
+| Conséquence | Pourquoi |
+|---|---|
+| La Presentation dépendrait de l'Infrastructure | les processors et providers importeraient `App\Infrastructure\…\CommandBusInterface`, ce que `testPresentationIgnoresInfrastructure` refuse |
+| Le contrat ne parlerait plus la langue de l'Application | `dispatch()` reçoit une `CommandInterface` ou une `QueryInterface`, rangées dans le même `Shared/CQRS/`. Il faudrait les déplacer aussi, et chaque Command, qui est une classe de l'Application, implémenterait alors une interface de l'Infrastructure, ce que `testApplicationDependsOnlyOnDomainAndItself` refuse |
+| L'interface ne protégerait plus de rien | elle existe pour qu'on puisse remplacer Messenger sans toucher aux appelants. Si elle vit dans le dossier de Messenger, remplacer Messenger emporte le contrat avec lui |
+
+Le même raisonnement place `DomainEventBusInterface` dans `Application/Shared/Port/`, et son
+adaptateur `MongoDomainEventBus` dans `Infrastructure/Symfony/Messenger/Event/Domain/`.
+
+### Ce qui le vérifie
+
+`make stan`, qui exécute les règles PHPat de `tests/Architecture/DependencyRule.php` :
+
+- `testPresentationIgnoresInfrastructure` ferme l'Infrastructure à la Presentation ;
+- `testPresentationTalksToApplicationThroughBuses` ne lui ouvre de l'Application que
+  `App\Application\Shared\CQRS`, les Commands et Queries (pas leurs handlers) et les read models ;
+- `testInfrastructureSeesOnlyApplicationContracts` (et `testIntegrationHandlersDispatchCommandsOnly` pour les handlers d'intégration) laisse l'Infrastructure voir
+  `Shared\CQRS`, pour l'implémenter ou s'en servir.
+
+Déplacer les interfaces dans l'Infrastructure fait échouer `make stan`, même avec une suite de
+tests verte.
+
 ## Bus configurés
 
 `config/packages/messenger.yaml` déclare deux bus :

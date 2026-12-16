@@ -50,6 +50,7 @@ Un Port représente une dépendance externe ou technique que l'Application doit 
 - `UseCase/Query/...` : `*Query` + `*QueryHandler`.
 - Handler : une seule méthode publique `handle(SomethingCommand|SomethingQuery $message)`.
 - Contrats des buses et messages dans `Application/Shared/CQRS/`, sans dépendance framework. Leurs adapters et middlewares Messenger vivent dans Infrastructure.
+  Pourquoi pas à côté de leurs adapters : [`docs/CQRS_messenger.md`](../../docs/CQRS_messenger.md), « Pourquoi les interfaces des bus sont dans l'Application ».
 
 ### Contrat des Commands et Queries
 
