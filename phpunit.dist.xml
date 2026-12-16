@@ -115,6 +115,9 @@
         <testsuite name="tooling.coverage">
             <directory>tests/Coverage</directory>
         </testsuite>
+        <testsuite name="tooling.env">
+            <directory>tests/Environment</directory>
+        </testsuite>
     </testsuites>
 
     <source ignoreSuppressionOfDeprecations="true"

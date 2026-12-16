@@ -37,8 +37,9 @@ voir « Topologie Docker ».
 
 ## Decision d'architecture : fenetre de revocation de 900 s
 
-**Un compte revoque conserve l'acces aux endpoints de ce service pendant au maximum `JWT_TTL`
-(900 s). C'est un choix delibere, pas un trou de securite.**
+**Un compte revoque conserve l'acces aux endpoints de ce service pendant au maximum la duree de vie
+d'un access token (`jwt_ttl` de `service_identity`, 900 s). C'est un choix delibere, pas un trou de
+securite.**
 
 Le token emis par `service_identity/` porte un claim `auth_version` : ce service **l'ignore volontairement**.
 Le verifier imposerait un etat partage entre services (Redis commun) ou une invalidation de cache
@@ -541,6 +542,13 @@ Pour synchroniser le depot apres un commit, executer `git ps && git f` : `ps` po
 courante vers GitLab, seul depot distant, et `f` recupere les references distantes en supprimant
 celles qui sont obsoletes. GitHub est alimente par le miroir GitLab : ne jamais y pousser directement.
 
+**Ce qui va dans `.env`, et ce qui n'y va pas** : l'environnement porte ce qui change d'un
+déploiement à l'autre (hôtes, ports, DSN, URL, identifiants, secrets) ; une règle du produit (borne,
+durée de vie, nombre d'essais) a une valeur fixe dans `config/services/parameters.yaml`. `.env.dist`
+déclare toutes les variables lues, et rien d'autre ; le `.env` local en a exactement les clés.
+Vérifié par la suite `tooling.env` (`tests/Environment/EnvironmentVariablesTest.php`), donc à chaque
+commit.
+
 ```bash
 cp makefile.conf.dist makefile.conf   # prerequis, une fois
 cp .env.dist .env                     # puis renseigner APP_SECRET
@@ -619,6 +627,7 @@ Regles :
 | `api.health` | `tests/Presentation/Api/Shared/HealthTest.php` | non |
 | `api.jwt` | `tests/Presentation/Api/Shared/JwtAuthenticationTest.php` | non |
 | `tooling.coverage` | `tests/Coverage` | non |
+| `tooling.env` | `tests/Environment` | non |
 
 `infra.symfony.messenger` cite `DocumentManager` sans toucher Mongo : `MongoDomainEventBusTest` le
 mocke. C'est l'usage reel qui classe une suite, pas les imports.
