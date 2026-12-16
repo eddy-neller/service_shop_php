@@ -10,7 +10,6 @@ use App\Infrastructure\Adapter\Catalog\Storage\NativeProductImageValidator;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\DependencyInjection\ParameterBag\ParameterBag;
 
 final class NativeProductImageValidatorTest extends TestCase
 {
@@ -171,10 +170,6 @@ final class NativeProductImageValidatorTest extends TestCase
 
     private function validator(int $maxSize = 1000, int $minDimension = 1, int $maxDimension = 2000): NativeProductImageValidator
     {
-        return new NativeProductImageValidator(new ParameterBag([
-            'app.product_image.max_size' => $maxSize,
-            'app.product_image.min_dimension' => $minDimension,
-            'app.product_image.max_dimension' => $maxDimension,
-        ]));
+        return new NativeProductImageValidator($maxSize, $minDimension, $maxDimension);
     }
 }

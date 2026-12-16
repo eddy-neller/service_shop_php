@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace App\Infrastructure\Adapter\Catalog\Storage;
 
 use App\Application\Catalog\Port\ProductImageUrlResolverInterface;
-use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 final readonly class ProductImageUrlResolver implements ProductImageUrlResolverInterface
 {
     public function __construct(
-        private ParameterBagInterface $parameterBag,
+        #[Autowire(param: 'app.product_image.public_url')]
+        private string $publicUrl,
     ) {
     }
 
@@ -20,6 +21,6 @@ final readonly class ProductImageUrlResolver implements ProductImageUrlResolverI
             return null;
         }
 
-        return rtrim((string) $this->parameterBag->get('app.product_image.public_url'), '/') . '/' . ltrim($imageName, '/');
+        return rtrim($this->publicUrl, '/') . '/' . ltrim($imageName, '/');
     }
 }

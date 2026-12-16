@@ -7,7 +7,7 @@ namespace App\Infrastructure\Adapter\Catalog\Storage;
 use App\Application\Catalog\Port\ProductImageValidatorInterface;
 use App\Application\Shared\Port\FileInterface;
 use App\Domain\Catalog\Exception\InvalidProductImageException;
-use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 final readonly class NativeProductImageValidator implements ProductImageValidatorInterface
 {
@@ -20,16 +20,17 @@ final readonly class NativeProductImageValidator implements ProductImageValidato
     ];
 
     public function __construct(
-        private ParameterBagInterface $parameterBag,
+        #[Autowire(param: 'app.product_image.max_size')]
+        private int $maxSize,
+        #[Autowire(param: 'app.product_image.min_dimension')]
+        private int $minDimension,
+        #[Autowire(param: 'app.product_image.max_dimension')]
+        private int $maxDimension,
     ) {
     }
 
     public function validate(FileInterface $file): void
     {
-        $maxSize = (int) $this->parameterBag->get('app.product_image.max_size');
-        $minDimension = (int) $this->parameterBag->get('app.product_image.min_dimension');
-        $maxDimension = (int) $this->parameterBag->get('app.product_image.max_dimension');
-
         if (!$file->isValid() || $file->getSize() <= 0) {
             throw InvalidProductImageException::missing();
         }
@@ -40,8 +41,8 @@ final readonly class NativeProductImageValidator implements ProductImageValidato
             throw InvalidProductImageException::invalidMimeType($declaredMimeType);
         }
 
-        if ($file->getSize() > $maxSize) {
-            throw InvalidProductImageException::tooLarge($maxSize);
+        if ($file->getSize() > $this->maxSize) {
+            throw InvalidProductImageException::tooLarge($this->maxSize);
         }
 
         $dimensions = getimagesize($file->getPathname());
@@ -58,12 +59,12 @@ final readonly class NativeProductImageValidator implements ProductImageValidato
         $width = $dimensions[0];
         $height = $dimensions[1];
         if (
-            $width < $minDimension
-            || $height < $minDimension
-            || $width > $maxDimension
-            || $height > $maxDimension
+            $width < $this->minDimension
+            || $height < $this->minDimension
+            || $width > $this->maxDimension
+            || $height > $this->maxDimension
         ) {
-            throw InvalidProductImageException::invalidDimensions($minDimension, $maxDimension);
+            throw InvalidProductImageException::invalidDimensions($this->minDimension, $this->maxDimension);
         }
     }
 }
