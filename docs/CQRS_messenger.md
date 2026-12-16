@@ -23,7 +23,7 @@ command.bus / query.bus                              Symfony Messenger
 ```
 
 L'Application ne dépend pas de Symfony. Les adapters de bus, l'extraction du résultat et les
-middlewares Messenger sont confinés à `src/Infrastructure/Messenger/CQRS/`.
+middlewares Messenger sont confinés à `src/Infrastructure/Symfony/Messenger/CQRS/`.
 
 ## Pourquoi les interfaces des bus sont dans l'Application
 
