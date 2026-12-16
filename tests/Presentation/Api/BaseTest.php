@@ -97,7 +97,7 @@ abstract class BaseTest extends ApiTestCase
      * (le serveur doit l'ignorer) · `size` : poids exact, atteint en gonflant le JPEG.
      *
      * Les poids ne sont pas versionnes : 10 Mo par fichier alourdiraient le depot pour un
-     * octet de difference. Ils suivent `PRODUCT_IMAGE_MAX_SIZE` (10 485 760, `.env.test`),
+     * octet de difference. Ils suivent `app.product_image.max_size` (10 485 760, `parameters.yaml`),
      * que l'`upload_max_filesize` du `php.ini` doit depasser — sinon PHP refuse le fichier
      * avant le validateur, et le cas « un octet de trop » ne teste plus le bon message.
      *

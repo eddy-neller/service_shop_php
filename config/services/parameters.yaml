@@ -6,9 +6,12 @@ parameters:
     app_title: "%env(resolve:APP_TITLE)%"
     mailer_to: "%env(resolve:MAILER_TO)%"
 
-    app.product_image.max_size: '%env(int:PRODUCT_IMAGE_MAX_SIZE)%'
-    app.product_image.min_dimension: '%env(int:PRODUCT_IMAGE_MIN_DIMENSION)%'
-    app.product_image.max_dimension: '%env(int:PRODUCT_IMAGE_MAX_DIMENSION)%'
+    # Bornes d'une image de produit : une regle du produit, pas un reglage de deploiement, donc ni
+    # dans `.env` ni differente d'un environnement a l'autre. Elles sont aussi decrites dans
+    # `docs/src/Presentation/Catalog/ApiResource/ProductResource.md` et eprouvees par `ProductTest`.
+    app.product_image.max_size: 10485760
+    app.product_image.min_dimension: 200
+    app.product_image.max_dimension: 2000
 
     # Base des URL publiques des images : un chemin relatif en dev, que nginx relaie vers le bucket
     # (`docker/nginx/dev.d/`), l'URL du CDN place devant le bucket en production.

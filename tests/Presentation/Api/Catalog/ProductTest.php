@@ -684,7 +684,7 @@ final class ProductTest extends BaseTest
         yield 'WebP' => [self::PLACEHOLDERS['IMAGES']['PRODUCT_WEBP']];
         yield 'JPEG 200x200, the minimum' => [self::PLACEHOLDERS['IMAGES']['PRODUCT_MIN_DIMENSION']];
         yield 'JPEG 2000x2000, the maximum' => [self::PLACEHOLDERS['IMAGES']['PRODUCT_MAX_DIMENSION']];
-        yield 'JPEG of exactly PRODUCT_IMAGE_MAX_SIZE bytes' => [self::PLACEHOLDERS['IMAGES']['PRODUCT_MAX_SIZE']];
+        yield 'JPEG of exactly app.product_image.max_size bytes' => [self::PLACEHOLDERS['IMAGES']['PRODUCT_MAX_SIZE']];
         yield 'PNG sent as product.jpg: the name is ignored' => [self::PLACEHOLDERS['IMAGES']['PNG_NAMED_JPG']];
     }
 
@@ -719,7 +719,7 @@ final class ProductTest extends BaseTest
         ];
         yield 'Empty file' => [self::PLACEHOLDERS['IMAGES']['EMPTY'], 'No product image file provided.'];
         yield 'Truncated JPEG' => [self::PLACEHOLDERS['IMAGES']['TRUNCATED'], 'Product image file is not a readable image.'];
-        yield 'One byte over PRODUCT_IMAGE_MAX_SIZE' => [
+        yield 'One byte over app.product_image.max_size' => [
             self::PLACEHOLDERS['IMAGES']['OVER_MAX_SIZE'],
             'Product image file exceeds the maximum allowed size (10485760 bytes).',
         ];
