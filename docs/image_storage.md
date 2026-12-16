@@ -33,6 +33,26 @@ POST /api/shop/products/{id}/image
   plus, tentatives comprises (`BoundedS3ClientFactory`). Mesuré, émulateur arrêté : 500 en 7 s, image
   précédente conservée, `/health` et le catalogue toujours à 200.
 
+## Taille d'un envoi
+
+Trois barrières, et leur ordre décide de ce que lit le client :
+
+| Barrière | Limite | Au-delà |
+|---|---|---|
+| Kong | aucune | — |
+| nginx, `client_max_body_size` (`docker/nginx/nginx.conf`) | 12M | 413 en `application/problem+json` : « The request body exceeds 12 MiB. » ; rien n'atteint PHP |
+| PHP, `post_max_size` et `upload_max_filesize` (`docker/app/php-fpm/php.ini`) | 12M, comme nginx | — |
+| validateur (`app.product_image.max_size`, 10 Mio) | la borne métier | 422, avec la borne exacte |
+
+nginx porte la seule limite de transport, réglée sur la plus grosse borne métier plus une marge pour
+l'enveloppe multipart : un fichier juste au-dessus de la borne reçoit le message du validateur, pas
+un 413. PHP vaut autant que nginx : plus bas, il viderait une requête que nginx a laissé passer, et
+le client lirait « fichier absent » au lieu d'une erreur de taille.
+
+Les tests d'API passent par le noyau, sans nginx ni php-fpm : c'est `UploadLimitsTest`
+(`tooling.env`) qui vérifie cet ordre, la marge, l'absence de limite démesurée et le message du 413.
+Changer une borne métier peut donc imposer de changer les deux fichiers.
+
 ## Développement
 
 | Pièce | Rôle |
