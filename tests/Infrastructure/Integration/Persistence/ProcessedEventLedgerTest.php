@@ -224,6 +224,71 @@ final class ProcessedEventLedgerTest extends MongoPersistenceTestCase
         self::assertSame('bus.identity', $this->line()['source']);
     }
 
+    /**
+     * **L'ordre porte la garantie.** Marquer avant l'effet echangerait un doublon au rejeu contre
+     * une perte definitive : pendant l'effet, l'evenement ne doit donc pas encore etre marque.
+     */
+    public function testOnceMarksTheEventAfterTheEffect(): void
+    {
+        $markedDuringTheEffect = null;
+
+        $this->ledger->once(
+            self::EVENT_ID,
+            self::HANDLER,
+            ProcessedEventSource::Bus,
+            function () use (&$markedDuringTheEffect): void {
+                $markedDuringTheEffect = $this->ledger->hasProcessed(self::EVENT_ID, self::HANDLER);
+            },
+        );
+
+        self::assertFalse($markedDuringTheEffect);
+        self::assertTrue($this->ledger->hasProcessed(self::EVENT_ID, self::HANDLER));
+        self::assertSame(30, $this->retentionDaysOf(self::HANDLER));
+    }
+
+    /** Une redelivrance n'execute pas l'effet une seconde fois, mais un autre handler a le sien. */
+    public function testOnceRunsTheEffectOncePerHandler(): void
+    {
+        $runs = [];
+
+        foreach ([self::HANDLER, self::HANDLER, self::OTHER_HANDLER] as $handler) {
+            $this->ledger->once(
+                self::EVENT_ID,
+                $handler,
+                ProcessedEventSource::Bus,
+                static function () use ($handler, &$runs): void {
+                    $runs[] = $handler;
+                },
+            );
+        }
+
+        self::assertSame([self::HANDLER, self::OTHER_HANDLER], $runs);
+        self::assertSame(2, $this->lineCount());
+    }
+
+    /** Un effet en echec doit etre rejoue : rien n'est marque, et l'exception remonte telle quelle. */
+    public function testOnceMarksNothingWhenTheEffectFails(): void
+    {
+        $failure = new RuntimeException('effet en echec');
+        $caught = null;
+
+        try {
+            $this->ledger->once(
+                self::EVENT_ID,
+                self::HANDLER,
+                ProcessedEventSource::Bus,
+                static function () use ($failure): void {
+                    throw $failure;
+                },
+            );
+        } catch (RuntimeException $exception) {
+            $caught = $exception;
+        }
+
+        self::assertSame($failure, $caught);
+        self::assertSame(0, $this->lineCount());
+    }
+
     private function mark(string $handler, ProcessedEventSource $source = ProcessedEventSource::Bus): void
     {
         $this->transactional->transactional(function () use ($handler, $source): void {

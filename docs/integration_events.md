@@ -74,7 +74,7 @@ service_identity
 UserIntegrationEventSerializer           contrat JSON ──▶ message + BusNameStamp('event.bus')
       │
       ▼  event.bus
-ProvisionCustomerOnUserCreatedHandler    hasProcessed ? ──▶ dispatch ──▶ markProcessedAndFlush
+ProvisionCustomerOnUserCreatedHandler    once( dispatch ) : déjà traité ? ──▶ dispatch ──▶ marquer
       │
       ▼  command.bus
 ProvisionCustomerForAccountCommandHandler   transactional : client + Domain Events (outbox)
@@ -95,8 +95,8 @@ la création pose une pierre tombale que le provisionnement tardif respecte.
 
 ### 2. L'inbox est marquée après l'effet
 
-La transaction appartenant au cas d'usage, le handler ne peut pas y entrer son marquage : il utilise
-donc `markProcessedAndFlush()`, **après** le dispatch. La garantie est l'au-moins-une-fois
+La transaction appartenant au cas d'usage, le handler ne peut pas y entrer son marquage : il passe
+donc par `once()`, qui marque **après** le dispatch. La garantie est l'au-moins-une-fois
 dédoublonné — une panne entre le commit et le marquage fait rejouer la commande, que sa convergence
 rend inoffensive. L'ordre inverse échangerait ce doublon contre une perte définitive.
 

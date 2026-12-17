@@ -26,53 +26,53 @@ final class DisableCustomerOnUserDeletedHandlerTest extends TestCase
 
     private ProcessedEventLedgerInterface&MockObject $ledger;
 
-    private bool $dispatched = false;
-
     private DisableCustomerOnUserDeletedHandler $handler;
 
     protected function setUp(): void
     {
         $this->commandBus = $this->createMock(CommandBusInterface::class);
         $this->ledger = $this->createMock(ProcessedEventLedgerInterface::class);
-        $this->dispatched = false;
 
         $this->handler = new DisableCustomerOnUserDeletedHandler($this->commandBus, $this->ledger);
     }
 
     public function testItTranslatesTheEventIntoADisablingCommand(): void
     {
-        $this->ledger->method('hasProcessed')->willReturn(false);
+        $this->theLedgerRunsTheEffect();
         $this->expectTheCommandToBeDispatched();
-        $this->ledger->expects($this->once())->method('markProcessedAndFlush')
-            ->with(self::EVENT_ID, DisableCustomerOnUserDeletedHandler::class, ProcessedEventSource::Bus)
-            ->willReturnCallback(function (): void {
-                self::assertTrue($this->dispatched, "L'inbox doit etre marquee apres le dispatch.");
-            });
 
         ($this->handler)($this->anEvent());
     }
 
     public function testItSkipsAnEventItHasAlreadyProcessed(): void
     {
-        $this->ledger->expects($this->once())->method('hasProcessed')
-            ->with(self::EVENT_ID, DisableCustomerOnUserDeletedHandler::class)
-            ->willReturn(true);
+        // `once()` n'execute pas l'effet : c'est ce que fait l'inbox sur un evenement deja traite.
+        $this->ledger->expects($this->once())->method('once')
+            ->with(self::EVENT_ID, DisableCustomerOnUserDeletedHandler::class, ProcessedEventSource::Bus);
         $this->commandBus->expects($this->never())->method('dispatch');
-        $this->ledger->expects($this->never())->method('markProcessedAndFlush');
 
         ($this->handler)($this->anEvent());
     }
 
-    public function testItMarksNothingWhenTheCommandFails(): void
+    public function testItLetsACommandFailureThrough(): void
     {
-        $this->ledger->method('hasProcessed')->willReturn(false);
+        $this->theLedgerRunsTheEffect();
         $this->commandBus->expects($this->once())->method('dispatch')
             ->willThrowException(new RuntimeException('mongodb indisponible'));
-        $this->ledger->expects($this->never())->method('markProcessedAndFlush');
 
         $this->expectException(RuntimeException::class);
 
         ($this->handler)($this->anEvent());
+    }
+
+    /** L'inbox laisse passer l'evenement : elle execute l'effet qu'on lui confie. */
+    private function theLedgerRunsTheEffect(): void
+    {
+        $this->ledger->expects($this->once())->method('once')
+            ->with(self::EVENT_ID, DisableCustomerOnUserDeletedHandler::class, ProcessedEventSource::Bus)
+            ->willReturnCallback(static function (string $eventId, string $handler, ProcessedEventSource $source, callable $effect): void {
+                $effect();
+            });
     }
 
     private function expectTheCommandToBeDispatched(): void
@@ -81,7 +81,6 @@ final class DisableCustomerOnUserDeletedHandlerTest extends TestCase
             ->willReturnCallback(function (CommandInterface $command): null {
                 self::assertInstanceOf(DisableCustomerForAccountCommand::class, $command);
                 self::assertSame(self::ACCOUNT_ID, $command->userAccountId);
-                $this->dispatched = true;
 
                 return null;
             });

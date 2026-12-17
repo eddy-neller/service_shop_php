@@ -31,12 +31,11 @@ final readonly class DisableCustomerOnUserDeletedHandler
 
     public function __invoke(UserDeletedIntegrationEvent $event): void
     {
-        if ($this->ledger->hasProcessed($event->eventId, self::class)) {
-            return;
-        }
-
-        $this->commandBus->dispatch(new DisableCustomerForAccountCommand($event->userAccountId));
-
-        $this->ledger->markProcessedAndFlush($event->eventId, self::class, ProcessedEventSource::Bus);
+        $this->ledger->once(
+            $event->eventId,
+            self::class,
+            ProcessedEventSource::Bus,
+            fn () => $this->commandBus->dispatch(new DisableCustomerForAccountCommand($event->userAccountId)),
+        );
     }
 }

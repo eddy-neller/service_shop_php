@@ -32,8 +32,8 @@ use Symfony\Component\Messenger\Attribute\AsMessageHandler;
  * > sienne ; une transaction englobante verrait son `flush()` commiter d'abord, et l'atomicite
  * > serait perdue **sans qu'aucune erreur n'apparaisse**.
  *
- * L'inbox est donc marquee **apres** l'effet, par l'ecriture durable immediate — la transaction du
- * cas d'usage etant deja validee a ce moment-la. La garantie est l'au-moins-une-fois dedoublonne :
+ * L'inbox est donc marquee **apres** l'effet, par `ProcessedEventLedgerInterface::once()` — la
+ * transaction du cas d'usage etant deja validee a ce moment-la. La garantie est l'au-moins-une-fois dedoublonne :
  * une panne entre le commit et le marquage fait rejouer la commande, que sa convergence rend
  * inoffensive. L'ordre inverse echangerait ce doublon contre une perte definitive.
  *
@@ -64,12 +64,11 @@ final readonly class ProvisionCustomerOnUserCreatedHandler
 
     private function provision(UserIntegrationEvent $event): void
     {
-        if ($this->ledger->hasProcessed($event->eventId, self::class)) {
-            return;
-        }
-
-        $this->commandBus->dispatch(new ProvisionCustomerForAccountCommand($event->userAccountId));
-
-        $this->ledger->markProcessedAndFlush($event->eventId, self::class, ProcessedEventSource::Bus);
+        $this->ledger->once(
+            $event->eventId,
+            self::class,
+            ProcessedEventSource::Bus,
+            fn () => $this->commandBus->dispatch(new ProvisionCustomerForAccountCommand($event->userAccountId)),
+        );
     }
 }

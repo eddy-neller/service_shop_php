@@ -7,6 +7,15 @@ namespace App\Infrastructure\Symfony\Messenger\Event\Inbox;
 /**
  * Inbox : memorise les couples (evenement, handler) deja traites.
  *
+ * ## L'idempotence en trois phrases
+ *
+ * > Mes messages arrivent au moins une fois, donc parfois en double. Une inbox ecarte ceux deja
+ * > traites, grace a l'identifiant de l'evenement. Si un doublon passe quand meme (panne avant le
+ * > marquage, deux workers en parallele), le cas d'usage idempotent et une contrainte d'unicite le
+ * > rendent inoffensif.
+ *
+ * ## En detail
+ *
  * Elle repond a ce que la convergence d'etat ne couvre pas. Les cas d'usage declenches par le bus
  * sont ecrits pour etre rejouables — provisionner un client deja provisionne ne fait rien — mais
  * cette propriete appartient a chaque handler, et le prochain peut ne pas l'avoir : envoyer un
@@ -17,15 +26,17 @@ namespace App\Infrastructure\Symfony\Messenger\Event\Inbox;
  * - la convergence rattrape ce que l'inbox ne peut pas fermer — la panne survenue entre l'effet et
  *   son marquage, et la course entre deux workers.
  *
- * `hasProcessed()` sert de garde d'entree. Le marquage, lui, a **deux chemins d'ecriture, et le
- * choix depend de qui detient la transaction de l'effet** :
+ * **Quelle methode appeler depend de qui detient la transaction de l'effet** :
  *
  * | Chemin | Quand | Garantie |
  * |---|---|---|
- * | `markProcessed()` | le handler ouvre lui-meme la transaction de l'effet | exactement-une-fois sur le chemin nominal |
- * | `markProcessedAndFlush()` | la transaction appartient a quelqu'un d'autre, ou l'effet est externe | au-moins-une-fois dedoublonne |
+ * | `once()` | la transaction appartient a quelqu'un d'autre, ou l'effet est externe | au-moins-une-fois dedoublonne |
+ * | `hasProcessed()` puis `markProcessed()` | le handler ouvre lui-meme la transaction de l'effet | exactement-une-fois sur le chemin nominal |
  *
- * Les deux noms disent ce qu'ils font : un suffixe `AndFlush` signale « hors transaction metier »,
+ * `once()` enchaine la garde, l'effet et `markProcessedAndFlush()` : un handler n'a pas a appeler ce
+ * dernier lui-meme, et ne peut donc pas en inverser l'ordre.
+ *
+ * Les deux noms de marquage disent ce qu'ils font : un suffixe `AndFlush` signale « hors transaction metier »,
  * comme l'`enqueueAndFlush()` de l'outbox. **Ne jamais ajouter de troisieme variante qui aurait la
  * signature de `markProcessed()` pour la durabilite de l'autre** : elle serait choisie par defaut
  * par qui lit vite, et une ligne qui survit au rollback de son effet fait passer pour traite un
@@ -33,6 +44,23 @@ namespace App\Infrastructure\Symfony\Messenger\Event\Inbox;
  */
 interface ProcessedEventLedgerInterface
 {
+    /**
+     * Execute l'effet si ce handler n'a pas deja traite l'evenement, puis le marque comme traite.
+     *
+     * Le marquage suit l'effet, jamais l'inverse : voir {@see self::markProcessedAndFlush()}.
+     *
+     * Si l'effet leve, rien n'est marque et l'exception remonte telle quelle : Messenger rejoue.
+     * S'il retourne sans rien avoir fait (no-op metier), l'evenement est traite, donc marque.
+     *
+     * @param callable(): mixed $effect sa valeur de retour est ignoree
+     */
+    public function once(
+        string $eventId,
+        string $handler,
+        ProcessedEventSource $source,
+        callable $effect,
+    ): void;
+
     public function hasProcessed(string $eventId, string $handler): bool;
 
     /**

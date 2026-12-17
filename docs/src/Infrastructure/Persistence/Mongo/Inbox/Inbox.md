@@ -74,6 +74,9 @@ handlers du bus inter-services**, d'ou l'insistance sur des cas d'usage commutat
 ```php
 interface ProcessedEventLedgerInterface
 {
+    // garde, effet, puis markProcessedAndFlush() : le chemin de tous les handlers actuels
+    public function once(string $eventId, string $handler, ProcessedEventSource $source, callable $effect): void;
+
     public function hasProcessed(string $eventId, string $handler): bool;
 
     // rejoint le flush de l'appelant, donc sa transaction
@@ -102,7 +105,7 @@ handler(message)
 
 C'est l'**exactement-une-fois sur le chemin nominal**, et le seul chemin qui l'atteigne.
 
-### Non : `markProcessedAndFlush()`, apres l'effet
+### Non : `once()`, qui marque apres l'effet
 
 Deux handlers ne tiennent pas cette transaction : celui dont l'effet est **externe** — un e-mail,
 un paiement, qu'aucune transaction ne peut couvrir — et celui dont l'effet est **commite par
@@ -110,7 +113,7 @@ quelqu'un d'autre**, comme le handler du bus inter-services, qui dispatche une c
 d'usage ouvre et valide sa propre transaction.
 
 ```text
-handler(message)
+once(eventId, handler::class, source, effet)
     |
     +-- hasProcessed(eventId, handler::class) ?  -> oui : ack, ne rien faire
     |
@@ -118,6 +121,9 @@ handler(message)
     |
     `-- markProcessedAndFlush(...)    ecriture durable immediate, son propre commit
 ```
+
+Le handler ne fournit que l'effet : l'ordre est ecrit une seule fois, dans `once()`, et aucun
+handler ne peut l'inverser.
 
 La garantie tombe alors a l'**au-moins-une-fois dedoublonne** : une panne entre les deux fait
 rejouer l'effet. C'est ce que la convergence du handler rattrape — et c'est pourquoi le marquage
@@ -228,7 +234,7 @@ Un seul critere, et il ne depend pas de l'etat du code : **qui detient la transa
 
 | Appelant | Methode | Provenance |
 |---|---|---|
-| Handler d'evenement d'integration : il dispatche une commande, dont le cas d'usage ouvre **et valide** sa propre transaction | `markProcessedAndFlush()`, apres le dispatch | `bus.identity` |
+| Handler d'evenement d'integration : il dispatche une commande, dont le cas d'usage ouvre **et valide** sa propre transaction | `once()`, autour du dispatch | `bus.identity` |
 | Handler qui ouvre lui-meme la transaction de son effet | `markProcessed()`, dans le callback | `outbox` |
 
 Cote outbox, `LogDomainEventHandler` n'en a pas besoin : journaliser deux fois est sans consequence.
@@ -275,6 +281,7 @@ client existe deja » de la suite `appli.customer` sont ce qui monte la garde.
   `persist()` ;
 - un second marquage fait echouer sa transaction et laisse la premiere ligne intacte ;
 - **`markProcessed()` seul n'ecrit rien** — le test qui justifie l'existence de deux methodes ;
+- `once()` marque **apres** l'effet, ne le rejoue pas, et ne marque rien s'il echoue ;
 - `markProcessedAndFlush()` engage sans transaction, **survit a un rollback ulterieur** (la
   propriete qui impose de ne l'appeler qu'apres l'effet), et se heurte lui aussi a l'index unique
   au second appel.
@@ -289,8 +296,7 @@ marquerait qu'une fois passerait au vert sans index unique.
   de son effet, qui est alors perdu ; un `markProcessed()` sans flush derriere n'ecrit **rien du
   tout**, et la deduplication cesse de dedupliquer. Ni erreur, ni log, dans aucun des deux cas.
 - Choisir le chemin d'ecriture sur une seule question : **qui detient la transaction de l'effet ?**
-  Le handler -> `markProcessed()`, dans son callback. Quelqu'un d'autre, ou personne ->
-  `markProcessedAndFlush()`, **apres** l'effet. Ne pas ajouter de troisieme variante.
+  Le handler -> `markProcessed()`, dans son callback. Quelqu'un d'autre, ou personne -> `once()`. Ne pas ajouter de troisieme variante.
 - Ne jamais ouvrir un `transactional()` autour d'un dispatch pour « rapatrier » le marquage : le
   flush du cas d'usage commite d'abord, et l'atomicite est perdue en silence.
 - Ne pas retirer `handler` de la cle : deux reactions au meme evenement se masqueraient l'une

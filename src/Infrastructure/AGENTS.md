@@ -271,7 +271,7 @@ entre les deux services**.
 | `UserIntegrationEventSerializer` | JSON → message, et relecture de ses propres renvois de retry. Ne lève jamais sur le contrat : rend `UndecodableIntegrationEvent` |
 | `Symfony/Messenger/Failure/KeepFailedReplayInFailureTransportListener` | un rejeu raté (`messenger:failed:retry`) retourne dans sa file d'échec, au lieu de partir dans la globale ou d'être supprimé |
 | `UndecodableIntegrationEvent` + `Handler/RejectUndecodableIntegrationEventHandler` | un corps qui viole le contrat, conservé : rejeté sans retry vers `failed_user_events`, relu à chaque `messenger:failed:retry` |
-| `Handler/*` | `hasProcessed` → dispatch → `markProcessedAndFlush` |
+| `Handler/*` | `once()` autour du dispatch |
 | `Symfony/Messenger/Transport/BusOutageTolerantTransport` | décore `user_events` : un bus injoignable fait attendre le consommateur au lieu de le tuer ; jette la réception ratée et prouve le retour du bus |
 | `Symfony/Messenger/Transport/DatabaseOutageTolerantTransport` | décore `domain_events` : un MongoDB injoignable fait attendre le consommateur de l'outbox au lieu de le tuer ; identifiants refusés et erreurs permanentes remontent |
 | `Symfony/Messenger/Transport/BrokerOutageTolerantTransport` | décore `async` : un RabbitMQ injoignable fait attendre le consommateur au lieu de le tuer ; seule une `AMQPConnectionException` compte comme une panne |
@@ -282,8 +282,9 @@ Trois règles, dont deux dont l'oubli ne lève rien :
 - **Un handler traduit, il ne décide pas.** Pas de lecture, pas de règle, et surtout **pas de
   `transactional()`** : le cas d'usage ouvre la sienne, et une transaction englobante perdrait
   l'atomicité en silence.
-- **Le marquage de l'inbox suit l'effet**, par `markProcessedAndFlush()` : la transaction du cas
-  d'usage est déjà validée, un `markProcessed()` sans flush derrière n'écrirait rien.
+- **Le marquage de l'inbox suit l'effet** : c'est l'ordre que tient `once()`, par
+  `markProcessedAndFlush()`. La transaction du cas d'usage est déjà validée, un `markProcessed()`
+  sans flush derrière n'écrirait rien.
 - **Jamais `DomainEventInterface` sur un message d'intégration, jamais `sign: true` sur leurs
   handlers.** La signature est un HMAC de `kernel.secret` ; l'émetteur ne l'a pas, et chaque message
   serait refusé à la lecture, donc supprimé de la file.

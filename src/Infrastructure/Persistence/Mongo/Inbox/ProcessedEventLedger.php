@@ -34,6 +34,21 @@ final readonly class ProcessedEventLedger implements ProcessedEventLedgerInterfa
     ) {
     }
 
+    public function once(
+        string $eventId,
+        string $handler,
+        ProcessedEventSource $source,
+        callable $effect,
+    ): void {
+        if ($this->hasProcessed($eventId, $handler)) {
+            return;
+        }
+
+        $effect();
+
+        $this->markProcessedAndFlush($eventId, $handler, $source);
+    }
+
     public function hasProcessed(string $eventId, string $handler): bool
     {
         return null !== $this->collection()->findOne(
