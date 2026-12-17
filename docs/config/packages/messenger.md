@@ -156,6 +156,8 @@ elle reste visible par l'avertissement journalisé à chaque essai.
 dsn: '%env(USER_EVENTS_TRANSPORT_DSN)%'   # sqs://aws-local:4566/shop-user-events?…
 serializer: App\Infrastructure\Symfony\Messenger\Event\Integration\Identity\UserIntegrationEventSerializer
 failure_transport: failed_user_events
+options:
+  buffer_size: 1
 ```
 
 **Le seul transport dont le contenu vienne d'un autre service.** Tout le reste en découle :
@@ -173,6 +175,15 @@ failure_transport: failed_user_events
 - **Pas de `visibility_timeout`** dans le DSN : celui de la file s'applique (30 s). Un handler plus
   long que ce délai se verrait livrer le même message deux fois — ici il dispatche une commande et
   écrit deux documents.
+- **`options.buffer_size: 1`** : un message par réception, au lieu du lot de 9 du bridge. Le
+  worker réinitialise ses services après chaque message traité (`ResetServicesListener`), transport
+  compris, et ce `reset()` rend visibles tous les messages reçus d'avance. Avec un lot, chaque
+  message traité faisait recevoir de nouveau les autres ; au-delà du `maxReceiveCount` de la file
+  (5), SQS les envoyait en DLQ **sans qu'aucun handler les ait vus**. Invisible en trafic normal,
+  où la file ne porte qu'un message à la fois ; relevé le 2026-12-17 par `R4-burst-delivered` du
+  check d'autonomie, 12 faits perdus sur 30. Le coût, une requête par message, est négligeable
+  devant le long polling. Gardé par `UserEventsTransportBufferTest`, qui lit ce fichier : en
+  `test`, le transport est `in-memory://` et ignore l'option.
 - **`wait_time`** vaut 20 s par défaut : le worker fait du *long polling*, donc une requête toutes
   les 20 s plutôt qu'une boucle de sondage. **Ne pas l'allonger sans relever
   `BoundedSqsTransportFactory::MAX_REQUEST_SECONDS` (30 s)** : chaque attente de message

@@ -457,6 +457,11 @@ interprete comme un nom d'hote et `nginx -t` echoue.
   a la place. Un `try` autour du seul appel a `get()` n'attraperait rien — la reception a lieu a
   l'iteration, d'ou le `iterator_to_array()`. Le retirer ne fait rougir aucun test d'API : seulement
   `BusOutageTolerantTransportTest`.
+- **Une rafale sur la file SQS finissait en DLQ sans erreur.** Le transport recevait les messages
+  par lots de 9 et le worker le réinitialise après chaque message : le `reset()` rendait visibles
+  ceux du lot pas encore traités, qui se faisaient recevoir de nouveau jusqu'au `maxReceiveCount` (5)
+  puis partaient en DLQ, sans log ni file d'échec. D'où `options.buffer_size: 1` sur `user_events`,
+  gardé par `UserEventsTransportBufferTest`. Relevé par le check d'autonomie le 2026-12-17.
 - **Une panne de MongoDB arretait l'outbox pour de bon.** Meme piege que pour le bus, sur la
   base : la reservation d'un message levait « No suitable servers found » a chaque essai, la
   commande mourait avant `startsecs`, et Supervisor la passait `FATAL` apres environ quatre minutes
@@ -799,6 +804,8 @@ C=$(reads); echo "miss=$((B-A)) hit=$((C-B))"   # miss > 0, hit = 0
       (`bin/console debug:container messenger.transport.user_events` doit le montrer).
 - [ ] Le transport `domain_events` reste decore par `DatabaseOutageTolerantTransport`, et `async`
       par `BrokerOutageTolerantTransport` (`infra.symfony.messenger.wiring`).
+- [ ] `user_events` garde `options.buffer_size: 1` : un lot plus grand renvoie une rafale en DLQ
+      (`UserEventsTransportBufferTest`).
 - [ ] Les requetes SQS restent bornees : `messenger.transport.sqs.factory` est
       `BoundedSqsTransportFactory` (`infra.symfony.messenger.wiring`), et `wait_time` reste sous
       sa borne de 30 s.
