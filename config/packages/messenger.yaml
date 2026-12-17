@@ -19,6 +19,9 @@ framework:
 
     failure_transport: failed_domain_events
 
+    routing:
+      App\Domain\SharedKernel\Event\DomainEventInterface: domain_events
+
     transports:
       domain_events:
         dsn: 'mongodb-outbox://domain_events'
@@ -78,6 +81,3 @@ framework:
       # Le renvoyer dans SQS le ferait reconsommer en boucle par n'importe quel worker.
       failed_user_events:
         dsn: 'mongodb-outbox://failed_user_events'
-
-    routing:
-      App\Domain\SharedKernel\Event\DomainEventInterface: domain_events
