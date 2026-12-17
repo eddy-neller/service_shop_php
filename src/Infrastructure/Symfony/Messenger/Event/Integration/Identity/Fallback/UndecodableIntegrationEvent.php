@@ -14,7 +14,7 @@ namespace App\Infrastructure\Symfony\Messenger\Event\Integration\Identity\Fallba
  *
  * `body` est le corps **complet**, tel que reçu : c'est lui qui permettra de le relire une fois la
  * lecture corrigée, ou de comprendre ce que l'émetteur a publié. Aucune donnée personnelle n'est
- * censée y circuler — le contrat ne transporte que l'identifiant du compte.
+ * censée y circuler, sauf le pseudo — le contrat ne transporte que lui et l'identifiant du compte.
  *
  * Ce n'est **pas** un `DomainEventInterface`, pour la même raison que les autres messages
  * d'intégration : son handler ne déclare pas `sign: true`, l'émetteur n'ayant pas notre secret.

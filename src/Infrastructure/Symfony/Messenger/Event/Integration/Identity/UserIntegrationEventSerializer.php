@@ -26,11 +26,13 @@ use Symfony\Component\Messenger\Transport\Serialization\SerializerInterface;
  *
  * ```json
  * { "id": "<uuid>", "type": "identity.user.registered", "version": 1,
- *   "occurredAt": "2026-09-15T12:00:00+00:00", "data": { "userAccountId": "<uuid>" } }
+ *   "occurredAt": "2026-09-15T12:00:00+00:00",
+ *   "data": { "userAccountId": "<uuid>", "username": "venom" } }
  * ```
  *
- * Aucune donnee personnelle n'y circule : seul l'identifiant du compte, que ce service traduit
- * ensuite en client. L'abonnement SQS est en `RawMessageDelivery=true`, donc le corps recu est
+ * Aucune donnee personnelle n'y circule, sauf le pseudo (`username`, sur les creations et le
+ * renommage). Ce service l'ignore : il ne lit que l'identifiant du compte, qu'il traduit ensuite
+ * en client. L'abonnement SQS est en `RawMessageDelivery=true`, donc le corps recu est
  * exactement celui publie — pas l'enveloppe de notification de SNS.
  *
  * ## Trois issues, et aucune ne leve

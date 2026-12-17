@@ -19,7 +19,8 @@ n'existe pas encore : rien n'arrive donc dans la file en dehors d'une publicatio
 
 ```json
 { "id": "<uuid>", "type": "identity.user.registered", "version": 1,
-  "occurredAt": "2026-09-15T12:00:00+00:00", "data": { "userAccountId": "<uuid>" } }
+  "occurredAt": "2026-09-15T12:00:00+00:00",
+  "data": { "userAccountId": "<uuid>", "username": "venom" } }
 ```
 
 | Type | Réaction ici |
@@ -28,8 +29,9 @@ n'existe pas encore : rien n'arrive donc dans la file en dehors d'une publicatio
 | `identity.user.created_by_admin` | la même — le shop a besoin du même client |
 | `identity.user.deleted` | désactiver le client, ou poser une pierre tombale |
 
-**Aucune donnée personnelle n'y circule** : seul l'identifiant du compte. Le shop ne connaît ni
-l'e-mail ni le nom — il n'en a pas besoin, et un bus est un endroit durable.
+**Aucune donnée personnelle n'y circule, sauf le pseudo** (`username`, sur les créations et le
+renommage). Le shop l'ignore : il ne lit que l'identifiant du compte, et ne connaît ni l'e-mail ni
+le nom — il n'en a pas besoin, et un bus est un endroit durable.
 
 `id` est frappé par l'émetteur et reste identique à chaque redélivrance : c'est la clé de
 déduplication de l'inbox. Le régénérer à la réception ferait passer chaque doublon pour un fait
