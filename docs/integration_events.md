@@ -10,10 +10,11 @@
 
 ## Le trou que ça rebranche
 
-Depuis le jalon 3, un compte créé dans `service_identity` n'avait **plus de client** ici : le
-provisionnement passait par un port dont l'unique adaptateur journalisait. Ce document décrit la
-moitié **consommateur** de son remplacement. L'autre moitié — la publication SNS côté émetteur —
-n'existe pas encore : rien n'arrive donc dans la file en dehors d'une publication à la main.
+Au jalon 3, un compte créé dans `service_identity` n'avait **plus de client** ici : le
+provisionnement passait par un port dont l'unique adaptateur journalisait. Le bus a refermé ce trou :
+un compte créé a son client sans intervention. Ce document décrit la moitié **consommateur** ; la
+publication SNS, côté émetteur, est en place et décrite dans
+[`../../service_identity/docs/integration_events.md`](../../service_identity/docs/integration_events.md).
 
 ## Le contrat, version 1
 
@@ -61,8 +62,8 @@ se livrent d'abord.
 > `UserIntegrationEventTest`. **Aucun test ne compare les deux rives** : les dépôts sont séparés, et
 > changer la forme en mettant à jour le test de l'autre dépôt laisse les deux suites vertes. Seule
 > la vérification de bout en bout, plus bas, attrape la rupture. Un vrai test *consumer-driven* —
-> ces fixtures publiées, vérifiées par la CI du producteur — reste à écrire, et le deviendra
-> nécessaire au deuxième consommateur.
+> ces fixtures publiées, vérifiées par la CI du producteur — reste à écrire : avec deux
+> consommateurs, ce service et `service_community`, il est désormais nécessaire.
 
 ## Le chemin complet d'un message
 
