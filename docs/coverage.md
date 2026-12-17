@@ -64,10 +64,16 @@ Le garde-fou vient de `service_identity`, où ces pièges ont été payés. Ils 
   not exist` sur une branche qui n'avait jamais eu cette classe. `cache:warmup` complète un cache
   périmé sans le jeter ; c'est pourquoi `bin/coverage` lance `cache:clear`. Pour un `make unit`
   après un `git switch` : `make console c="cache:clear --env=test"`.
-- **Le même pilote partout : Xdebug.** PCOV et Xdebug ne comptent pas les mêmes lignes — un
-  `continue;` en fin de branche, par exemple. L'image `ci` embarque donc Xdebug, éteint comme en
-  `dev`, et `bin/coverage` l'allume par `XDEBUG_MODE=coverage`. Après une montée de version de
-  Xdebug dans `dev`, reconstruire l'image `ci` (`make ci-image-push`).
+- **Le même pilote partout : PCOV.** Il a remplacé Xdebug le 2026-12-17 : plus rapide (mesuré dans
+  identity, la suite passe de 9,2 s à 6,0 s, contre 5,1 s sans couverture), et le débogueur ne
+  servait plus. Les images `dev` et `ci` embarquent PCOV, éteint, et `bin/coverage` l'allume par
+  `pcov.enabled=1`. Après une montée de version de PCOV dans `dev`, reconstruire l'image `ci`
+  (`make ci-image-push`).
+- **OPcache est coupé pendant la mesure** (`opcache.enable_cli=0`). Son optimiseur remplace des
+  `continue;` par des sauts directs, que PCOV ne voit plus : une branche jamais testée échappait au
+  garde-fou. Et il ignore les fichiers écrits depuis moins de deux secondes : une même révision
+  pouvait donner deux mesures. OPcache coupé, PCOV compte exactement les mêmes lignes que Xdebug
+  (vérifié le 2026-12-17 sur identity, shop et community), sans être plus lent.
 - **Un fournisseur de données n'est pas mesuré.** PHPUnit ne collecte pas la couverture pendant un
   `#[DataProvider]` : un objet construit là semble jamais construit. Le construire dans le test
   (le fournisseur rend une closure).

@@ -39,7 +39,6 @@ final class EnvironmentVariablesTest extends TestCase
         'AWS_ACCESS_KEY_ID' => "AsyncAws, par sa chaîne d'identifiants (bus SNS et S3)",
         'AWS_SECRET_ACCESS_KEY' => "AsyncAws, par sa chaîne d'identifiants (bus SNS et S3)",
         'KERNEL_CLASS' => 'KernelTestCase, en test',
-        'XDEBUG_MODE' => "l'extension Xdebug",
     ];
 
     /** @var array<string, string> variable => qui la fournit, sans qu'elle soit déclarée ici */

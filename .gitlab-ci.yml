@@ -50,6 +50,6 @@ phpunit:
     MONGODB_URL: "mongodb://mongodb:27017/service_shop_test?directConnection=true"
   script:
     - php .gitlab/mongodb-replica-set.php mongodb:27017
-    # Toute la suite avec couverture (Xdebug, etape `ci` de l'image), puis le garde-fou : chaque
+    # Toute la suite avec couverture (PCOV, etape `ci` de l'image), puis le garde-fou : chaque
     # ligne de src/ couverte, sauf ce que coverage-baseline.json tolere encore — docs/coverage.md.
     - bin/coverage

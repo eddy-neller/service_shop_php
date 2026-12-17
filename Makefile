@@ -303,7 +303,7 @@ unit-suite:
 ## Run PHPUnit with code coverage (generates HTML report in coverage/)
 .PHONY: unit-coverage
 unit-coverage:
-	@$(APP) sh -c "XDEBUG_MODE=coverage vendor/bin/phpunit --configuration phpunit.dist.xml --coverage-html coverage/"
+	@$(APP) sh -c "php -d pcov.enabled=1 -d opcache.enable_cli=0 vendor/bin/phpunit --configuration phpunit.dist.xml --coverage-html coverage/"
 
 ## Run the whole suite with coverage, then fail if src/ is less covered than coverage-baseline.json allows
 .PHONY: coverage-check

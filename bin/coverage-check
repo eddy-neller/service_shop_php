@@ -9,8 +9,8 @@ declare(strict_types=1);
  *   bin/coverage-check <clover.xml>                      échoue sur tout écart à la baseline
  *   bin/coverage-check <clover.xml> --update-baseline    réécrit la baseline d'après le rapport
  *
- * Le rapport vient de `XDEBUG_MODE=coverage vendor/bin/phpunit --coverage-clover <clover.xml>` :
- * c'est ce qu'enchaînent `make coverage-check`, GrumPHP et la CI.
+ * Le rapport vient de `bin/coverage`, qui joue la suite avec PCOV puis lance ce script : c'est ce
+ * qu'appellent `make coverage-check`, GrumPHP et la CI.
  */
 
 use App\Tests\Coverage\CoverageGate;

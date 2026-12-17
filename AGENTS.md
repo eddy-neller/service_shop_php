@@ -338,14 +338,14 @@ sur le binaire teste est une classe de panne entiere.** Ne pas separer les Docke
 
 ### Le workload d'un cote, le poste de dev de l'autre
 
-`docker-compose.yaml` ne contient que ce qui doit tourner partout. Ports publies, bind mount du code
-et Xdebug vivent dans `docker-compose.override.yaml`, que Compose charge automatiquement en local et
+`docker-compose.yaml` ne contient que ce qui doit tourner partout. Ports publies et bind mount du code
+vivent dans `docker-compose.override.yaml`, que Compose charge automatiquement en local et
 qu'un deploiement ne prend pas. C'est ce qui remplace les anciens « Commenter la ligne suivante en
 production » — une consigne qu'il fallait penser a appliquer devient une propriete du fichier.
 **Ne pas remettre de reglage de developpement dans le fichier de base.**
 
 Le Dockerfile suit le meme decoupage : `base` → `vendor` → `prod` / `dev` / `ci`. **`nano`,
-`telnet` et `ping` ne sont que dans `dev` ; Xdebug et Composer, dans `dev` et `ci`** — Xdebug, eteint,
+`telnet` et `ping` ne sont que dans `dev` ; PCOV et Composer, dans `dev` et `ci`** — PCOV, eteint,
 pour mesurer la couverture en CI avec le meme pilote qu'en dev ([`docs/coverage.md`](docs/coverage.md)) ; l'etape `vendor`
 lance `composer install --no-dev` dans l'image, ce qui rend l'artefact reproductible et independant
 du poste qui l'a construit. Mesure : 1,80 Go avant, **769 Mo** en `prod`, contexte de build
@@ -780,8 +780,8 @@ C=$(reads); echo "miss=$((B-A)) hit=$((C-B))"   # miss > 0, hit = 0
 - [ ] Le cache des queries et son invalidation sont actifs tous les deux, ou aucun des deux.
 - [ ] Les suites a ports mockes passent **sans modification** (cf. tableau des suites).
 - [ ] Toute suite declaree dans un `phpunit.xml` local existe aussi dans `phpunit.dist.xml`.
-- [ ] Aucun reglage de developpement (port publie, bind mount, Xdebug) dans `docker-compose.yaml`.
-- [ ] Ni Xdebug ni Composer dans l'etape `prod` du Dockerfile.
+- [ ] Aucun reglage de developpement (port publie, bind mount) dans `docker-compose.yaml`.
+- [ ] Ni PCOV ni Composer dans l'etape `prod` du Dockerfile.
 - [ ] `make coverage-check` vert : aucune ligne nouvelle sans test, et `coverage-baseline.json`
       n'a pas monte sans raison ecrite dans la MR. Regles : [`docs/coverage.md`](docs/coverage.md).
 - [ ] `public/bundles/` et `config/jwt/public.pem` ne sont **pas** exclus par `.dockerignore`.

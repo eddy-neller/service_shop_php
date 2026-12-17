@@ -96,4 +96,4 @@ passerelle du bridge Docker. Il ajoute enfin l'émulateur S3 `s3` (port `127.0.0
 `docker/nginx/dev.d/`, qui relaie `/uploads/images/catalog/product/` vers lui : en production, les
 images passent par un CDN devant le bucket ([`image_storage.md`](image_storage.md)). `docker-compose.prod.yaml` raccorde au contraire Varnish
 à `edge`; `make up-prod` combine ce fichier avec la base. Une production n’emporte donc ni Composer,
-ni Xdebug, ni une dépendance au système de fichiers du développeur.
+ni PCOV, ni une dépendance au système de fichiers du développeur.

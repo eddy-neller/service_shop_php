@@ -6,8 +6,8 @@
 #   bin/coverage --update-baseline   réécrit coverage-baseline.json d'après la mesure
 #
 # Seul point d'entrée : `make coverage-check`, GrumPHP et la CI l'appellent tous, pour mesurer de
-# la même façon partout, avec le même pilote : Xdebug, éteint par défaut dans les images `dev` et
-# `ci`, allumé ici par XDEBUG_MODE.
+# la même façon partout, avec le même pilote : PCOV, éteint par défaut dans les images `dev` et
+# `ci`, allumé ici par `pcov.enabled=1`. OPcache est coupé : son optimiseur cache des lignes à PCOV.
 set -eu
 
 cd "$(dirname "$0")/.."
@@ -25,7 +25,7 @@ clover=var/coverage/clover.xml
 php bin/console cache:clear --env=test --quiet
 
 rm -f "$clover"
-XDEBUG_MODE=coverage vendor/bin/phpunit \
+php -d pcov.enabled=1 -d opcache.enable_cli=0 vendor/bin/phpunit \
     --configuration phpunit.dist.xml \
     --display-warnings --display-deprecations --display-phpunit-deprecations --display-notices \
     --coverage-clover "$clover"
