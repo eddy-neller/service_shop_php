@@ -43,9 +43,6 @@
             <directory>tests/Domain/SharedKernel/Unit</directory>
         </testsuite>
 
-        <testsuite name="infra.adapter.catalog">
-            <directory>tests/Infrastructure/Unit/Adapter/Catalog</directory>
-        </testsuite>
         <testsuite name="infra.adapter.cache">
             <directory>tests/Infrastructure/Unit/Adapter/Cache</directory>
         </testsuite>

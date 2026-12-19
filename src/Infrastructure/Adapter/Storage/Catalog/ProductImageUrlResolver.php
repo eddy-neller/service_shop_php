@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Infrastructure\Adapter\Catalog\Storage;
+namespace App\Infrastructure\Adapter\Storage\Catalog;
 
 use App\Application\Catalog\Port\ProductImageUrlResolverInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;

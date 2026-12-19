@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Infrastructure\Unit\Adapter\Catalog\Storage;
+namespace App\Tests\Infrastructure\Unit\Adapter\Storage\Catalog;
 
 use App\Application\Shared\Port\FileInterface;
 use App\Domain\Catalog\Exception\InvalidProductImageException;
-use App\Infrastructure\Adapter\Catalog\Storage\NativeProductImageValidator;
+use App\Infrastructure\Adapter\Storage\Catalog\NativeProductImageValidator;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
