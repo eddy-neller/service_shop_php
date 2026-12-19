@@ -105,5 +105,5 @@ Les noms de conteneurs dépendent du nombre de répliques : `docker compose ps` 
 - Jamais `flock` (ni `semaphore`, ni aucun store local) hors de `when@test`.
 - Redis du service uniquement, base 1 — jamais celui de `service_identity`.
 - Tout nouveau verrou porte un **TTL** : c'est le filet si le processus meurt en le tenant.
-- Préfixer les clés par le contexte (`catalog.…`, `customer.…`) pour qu'elles restent lisibles dans
+- Préfixer les clés par le module (`catalog.…`, `customer.…`) pour qu'elles restent lisibles dans
   `redis-cli -n 1 KEYS '*'`.

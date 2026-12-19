@@ -9,7 +9,7 @@ use App\Domain\Ordering\ValueObject\CartId;
 use App\Domain\SharedKernel\Event\DomainEventInterface;
 
 /**
- * Marqueur du contexte Ordering.
+ * Marqueur du module Ordering.
  *
  * Il expose le proprietaire autant que le panier, parce que le panier se lit toujours
  * par son proprietaire (`/api/shop/me/cart`) et jamais par son identifiant : c'est donc

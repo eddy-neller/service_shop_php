@@ -203,7 +203,7 @@ Symfony/Messenger/Event/
 │   └── Identity/                       ← ce que `service_identity` publie sur le bus
 │       ├── UserIntegrationEventSerializer.php   la frontière : JSON du contrat → message
 │       ├── Message/                    le contrat, une classe par type
-│       ├── Handler/                    traduit un fait en Command du contexte Customer
+│       ├── Handler/                    traduit un fait en Command du module Customer
 │       └── Fallback/                   type inconnu acquitté, corps invalide conservé
 └── Inbox/                              ← partagée par les deux branches
     ├── ProcessedEventLedgerInterface.php

@@ -35,8 +35,8 @@ ses événements au message suivant.
 
 ## Contrat de classification
 
-La classe se type sur les interfaces marqueurs de contexte, jamais sur les classes d'événements
-concrètes. Ajouter un nouvel événement qui implémente le marqueur de son contexte conserve ainsi
+La classe se type sur les interfaces marqueurs de module, jamais sur les classes d'événements
+concrètes. Ajouter un nouvel événement qui implémente le marqueur de son module conserve ainsi
 l'invalidation sans modifier ce `match`.
 
 | Marqueur | Tags retournés | Motivation |
@@ -44,7 +44,7 @@ l'invalidation sans modifier ce `match`.
 | `CatalogDomainEventInterface` | `categories-collection`, `products-collection` | Les read models se citent : un produit expose sa catégorie et une catégorie expose `nbProduct`. |
 | `CustomerDomainEventInterface` | `customer-<customerId>`, puis `customer-of-user-<userAccountId>` si présent | Les lectures peuvent cibler le client ou traduire le `sub` JWT vers un client. |
 | `OrderingDomainEventInterface` | `cart-of-<ownerId>` | Un panier se lit par son propriétaire, jamais par son identifiant technique. |
-| autre `DomainEventInterface` | aucun | Un contexte inconnu ne doit pas vider le cache par précaution. |
+| autre `DomainEventInterface` | aucun | Un module inconnu ne doit pas vider le cache par précaution. |
 
 L'ordre des tags est intentionnel et couvert par les tests unitaires. Pour Customer, le tag du
 client est toujours présent ; le tag lié au compte est omis pour un client créé sans compte. Le
@@ -65,9 +65,9 @@ notamment le prix courant.
 
 ## Évolutions et garde-fous
 
-- Un nouvel événement d'un contexte existant doit implémenter son interface marqueur et exposer les
+- Un nouvel événement d'un module existant doit implémenter son interface marqueur et exposer les
   identifiants contractuels de celle-ci.
-- Un nouveau contexte cachable requiert un marqueur, un cas dans `forEvent()`, des tags déclarés par
+- Un nouveau module cachable requiert un marqueur, un cas dans `forEvent()`, des tags déclarés par
   ses queries et des tests unitaires associés.
 - Ne pas remplacer les tags catalogue par une invalidation d'item sans démontrer que toutes les
   dépendances croisées des read models sont couvertes.

@@ -10,7 +10,7 @@ use App\Domain\Customer\ValueObject\CustomerId;
 use App\Domain\Customer\ValueObject\UserAccountId;
 
 /**
- * Le seul depot du contexte : les adresses vivent **dans** l'agregat `Customer`, il n'y a
+ * Le seul depot du module : les adresses vivent **dans** l'agregat `Customer`, il n'y a
  * donc pas d'`AddressRepositoryInterface`.
  *
  * Ce n'est pas un choix de style : `countByOwnerForUpdate()` s'appuyait sur un `SELECT … FOR UPDATE` que MongoDB

@@ -9,7 +9,7 @@ use App\Domain\Customer\ValueObject\UserAccountId;
 use App\Domain\SharedKernel\Event\DomainEventInterface;
 
 /**
- * Marqueur du contexte Customer.
+ * Marqueur du module Customer.
  *
  * Il porte les deux identites sous lesquelles un client est lu, parce que c'est
  * `DomainEventCacheTags` qui les consomme : `customer-{id}` pour les lectures par

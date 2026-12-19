@@ -18,8 +18,8 @@ use RegexIterator;
  * lecture et d'ecriture HTTP, pas un residu.
  *
  * L'arborescence des tests reflete celle de `src/`, en remontant le segment `State` :
- *   src   : src/Presentation/<Contexte>/State/<reste...>/<Nom>.php
- *   test  : tests/Presentation/Unit/State/<Contexte>/<reste...>/<Nom>Test.php
+ *   src   : src/Presentation/<Module>/State/<reste...>/<Nom>.php
+ *   test  : tests/Presentation/Unit/State/<Module>/<reste...>/<Nom>Test.php
  */
 final class StateTestCoverageTest extends TestCase
 {

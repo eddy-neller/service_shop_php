@@ -155,7 +155,7 @@ final class DomainEventCacheTagsTest extends TestCase
     }
 
     /**
-     * Un evenement d'un contexte inconnu ne purge rien : purger large « au cas ou » viderait
+     * Un evenement d'un module inconnu ne purge rien : purger large « au cas ou » viderait
      * le cache a chaque ecriture et le rendrait inutile.
      */
     public function testAnUnknownEventPurgesNothing(): void

@@ -106,7 +106,7 @@ nécessaire : chaque écriture du catalogue les purge avec les listes.
 
 La classe s'appuie sur le marqueur `CatalogDomainEventInterface` plutôt que sur une liste de douze
 classes. C'est la raison d'être de cette interface — sans elle, l'oubli d'un événement dans le
-`match` ne se verrait qu'à la lecture périmée. Chaque contexte suit la même règle : on type sur son
+`match` ne se verrait qu'à la lecture périmée. Chaque module suit la même règle : on type sur son
 marqueur, jamais sur ses événements un à un.
 
 ### `Customer` : le tag qui répare un trou hérité
@@ -116,7 +116,7 @@ requête `/me`**, d'où un TTL de 24 h justifié par l'immutabilité de l'associ
 
 Sans invalidation, un client fraîchement provisionné resterait introuvable pendant une journée.
 `Customer` et `Address` émettent donc des événements : `customer-of-user-{id}` est purgé dès qu'un
-fait du contexte survient.
+fait du module survient.
 
 Les événements portent aussi `customer-{id}`, qui n'a pas encore de lecteur. Purger un tag inutilisé
 ne coûte rien, et rendre une query cachable plus tard devient une ligne plutôt qu'une enquête.

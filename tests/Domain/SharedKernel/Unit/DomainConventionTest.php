@@ -167,7 +167,7 @@ final class DomainConventionTest extends TestCase
     }
 
     /**
-     * Toute exception du Domain hérite de la base de son contexte, donc de `DomainException` :
+     * Toute exception du Domain hérite de la base de son module, donc de `DomainException` :
      * c'est ce qui la fait retomber au pire sur le 400 du fallback, jamais sur un 500.
      */
     public function testDomainExceptionsBelongToTheDomainHierarchy(): void
@@ -256,7 +256,7 @@ final class DomainConventionTest extends TestCase
     }
 
     /**
-     * Les classes concrètes rangées sous un dossier `<category>/` d'un contexte du Domain.
+     * Les classes concrètes rangées sous un dossier `<category>/` d'un module du Domain.
      * Interfaces, traits, enums et classes abstraites n'ont pas de forme à respecter ici.
      *
      * @return list<ReflectionClass<object>>

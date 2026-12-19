@@ -81,9 +81,9 @@ src/Domain/
   redélivrance rejouerait la réaction.
 - `aggregateId()` retourne l'identifiant du sujet (`$this->userId->toString()`, `$this->orderId->toString()`) :
   c'est ce qui rend les journaux corrélables. **Jamais** une donnée personnelle.
-- Les événements du contexte User implémentent `UserDomainEventInterface` (qui étend `DomainEventInterface`
+- Les événements du module User implémentent `UserDomainEventInterface` (qui étend `DomainEventInterface`
   et expose `getUserId()`) : un consommateur peut ainsi réagir à tout fait touchant un compte sans
-  énumérer les classes. Prévoir la même interface pour un futur contexte ayant le même besoin.
+  énumérer les classes. Prévoir la même interface pour un futur module ayant le même besoin.
 - L'Aggregate Root enregistre les events (`recordEvent()` de `DomainEventTrait`) et les expose (`releaseEvents()`).
 - Un événement transporte des Value Objects, **jamais de secret** (token brut, mot de passe) : il est persisté
   en clair dans l'outbox et dans le transport `failed`. Il peut porter une donnée personnelle **si une
@@ -100,7 +100,7 @@ src/Domain/
 
 - **Axe module** (héritage de classe) : chaque exception hérite de la base de son module —
   `UserDomainException`, `CatalogDomainException`, `CustomerDomainException`, `CartDomainException`, … elles-mêmes
-  sous `SharedKernel\Exception\DomainException`. Sert au regroupement par contexte (throws génériques,
+  sous `SharedKernel\Exception\DomainException`. Sert au regroupement par module (throws génériques,
   `expectException(<Module>DomainException::class)` des tests) et constitue le **fallback 400**.
 - **Axe sémantique** (interface marqueur de `SharedKernel\Exception`, matchée par `is_a()`) : la feuille `implements`
   la catégorie qui décrit *ce qui s'est passé*, indépendamment du module :
@@ -173,7 +173,7 @@ private function touch(\DateTimeImmutable $now): void
 
 La présence d'un test par Entité/Agrégat (`Model/`) et par Value Object (`ValueObject/`) est
 **vérifiée automatiquement**, pas seulement recommandée : `DomainTestCoverageTest`
-(suite `domain.shared`) scanne tous les contextes et casse le build dès qu'un `Model`/`VO` est
+(suite `domain.shared`) scanne tous les modules et casse le build dès qu'un `Model`/`VO` est
 livré sans test. Pendant de `HandlerConventionTest` côté Application.
 
 - Tout nouveau `Model`/`VO` doit donc être accompagné de son test, sinon `domain.shared` échoue.

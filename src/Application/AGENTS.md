@@ -154,13 +154,13 @@ Calculs de montants/totaux, conversions d'unités monétaires (euros↔cents), a
 
 - Chaque handler dépend d'interfaces (Ports) → testable avec des mocks (`UserRepositoryInterface`, `ClockInterface`, …), sans kernel.
 - **Aucun** attribut/annotation framework dans Application (`#[AsMessageHandler]`, `#[AutowireIterator]`, …) → wiring uniquement dans Infrastructure.
-- **Test obligatoire par use case** : chaque `*Command`/`*Query` doit avoir sa classe `*Test` (ex. `AddToCartCommand` → `AddToCartTest`), dans `tests/Application/Unit/<Contexte>/UseCase/Command|Query/`. **Cette convention est outillée** : `HandlerConventionTest` (suite `appli.shared`) casse le build si un cas d'usage n'a pas son handler, si le `handle()` de ce handler ne type pas exactement son message — c'est ce type qui sert de clé de routage à Messenger, donc une dérive ici ne se voit qu'à l'exécution — ou si le test manque.
+- **Test obligatoire par use case** : chaque `*Command`/`*Query` doit avoir sa classe `*Test` (ex. `AddToCartCommand` → `AddToCartTest`), dans `tests/Application/Unit/<Module>/UseCase/Command|Query/`. **Cette convention est outillée** : `HandlerConventionTest` (suite `appli.shared`) casse le build si un cas d'usage n'a pas son handler, si le `handle()` de ce handler ne type pas exactement son message — c'est ce type qui sert de clé de routage à Messenger, donc une dérive ici ne se voit qu'à l'exécution — ou si le test manque.
 - Suites : `appli.catalog`, `appli.shared` (cf. `AGENTS.md` racine).
 
 ### Conventions de tests unitaires
 
 - Les tests Application sont des tests unitaires PHPUnit purs : pas de kernel Symfony, pas de conteneur, pas de DB, pas d'implémentation Infrastructure.
-- Namespace attendu : `App\Tests\Application\Unit\<Contexte>\...`, miroir du namespace `App\Application\<Contexte>\...`.
+- Namespace attendu : `App\Tests\Application\Unit\<Module>\...`, miroir du namespace `App\Application\<Module>\...`.
 - Nom de classe : retirer le dossier de use case et remplacer le suffixe `Command` / `Query` par `Test`.
   - `App\Application\Catalog\UseCase\Command\CreateProductByAdmin\CreateProductByAdminCommand`
   - → `App\Tests\Application\Unit\Catalog\UseCase\Command\CreateProductByAdminTest`
@@ -202,5 +202,5 @@ $this->transactional->expects($this->once())
 - [ ] **Aucune logique métier** : calculs de montants/totaux, conversions d'unités, arithmétique prix/quantités et décisions métier délégués au Domain (VOs/agrégats).
 - [ ] Aucun attribut framework dans Application.
 - [ ] Les tests mockent les Ports et tournent sans kernel.
-- [ ] Chaque use case a une classe `*Test` (ex. `AddToCartCommand` → `AddToCartTest`), dans `tests/Application/Unit/<Contexte>/UseCase/Command|Query[/<sous-domaine>]/`. Rien ne le vérifie ici — `HandlerConventionTest` n'a pas été reprise.
+- [ ] Chaque use case a une classe `*Test` (ex. `AddToCartCommand` → `AddToCartTest`), dans `tests/Application/Unit/<Module>/UseCase/Command|Query[/<sous-domaine>]/`. Rien ne le vérifie ici — `HandlerConventionTest` n'a pas été reprise.
 - [ ] Les tests couvrent le chemin nominal, les erreurs attendues, les interactions positives/négatives avec les Ports et les métadonnées de cache des queries concernées.

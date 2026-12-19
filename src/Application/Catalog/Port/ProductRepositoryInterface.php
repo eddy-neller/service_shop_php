@@ -25,7 +25,7 @@ interface ProductRepositoryInterface
     public function findByTitle(ProductTitle $title): ?Product;
 
     /**
-     * Resolution par lot, pour les contextes qui referencent des produits sans les posseder
+     * Resolution par lot, pour les modules qui referencent des produits sans les posseder
      * (le panier en tient une ligne par produit). Une lecture unique plutot qu'une par ligne.
      *
      * Les identifiants introuvables sont simplement absents du resultat : l'appelant decide

@@ -12,7 +12,7 @@ use App\Application\Shared\CQRS\Query\CacheableQueryInterface;
  * `CustomerDisabledException` (403).
  *
  * Elle est jouee a **chaque** requete `/me` avant la commande ou la query utile, d'ou le cache :
- * c'est la seule lecture du contexte qui merite d'etre servie sans aller en base. Le TTL long
+ * c'est la seule lecture du module qui merite d'etre servie sans aller en base. Le TTL long
  * tient a deux choses : l'association est immuable, et seul un client actif est stocke. Sa
  * desactivation purge l'entree (voir plus bas) : la requete suivante retourne en base, et le
  * handler refuse.
@@ -26,9 +26,9 @@ use App\Application\Shared\CQRS\Query\CacheableQueryInterface;
  * n'a pas encore depose le client.
  *
  * Un tag non invalide ne permettrait pas de garantir la fraicheur de la lecture, parce que
- * `DomainEventCacheTags` n'y connaissait que les evenements du contexte User. **Cet
+ * `DomainEventCacheTags` n'y connaissait que les evenements du module User. **Cet
  * avertissement est leve** : les evenements de `Customer` portent leur `userAccountId`, et
- * `DomainEventCacheTags` purge `customer-of-user-{id}` a chaque fait du contexte.
+ * `DomainEventCacheTags` purge `customer-of-user-{id}` a chaque fait du module.
  */
 final readonly class DisplayMyCustomerQuery implements CacheableQueryInterface
 {
