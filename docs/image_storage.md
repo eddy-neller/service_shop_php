@@ -92,5 +92,5 @@ répondent 404. Il sert à éprouver Varnish, pas le stockage.
 
 Aucune suite ne dépend d'un S3, que la CI n'a pas : en test, le Port est servi par
 `InMemoryProductImageStorage`. L'adaptateur S3 est éprouvé sur le vrai `S3Client` contre un client
-HTTP simulé (`infra.adapter.catalog`), la fabrique de même (`infra.adapter.storage`), et le câblage
-du conteneur par `infra.adapter.storage.wiring`.
+HTTP simulé, comme la fabrique (`infra.adapter.storage`), et le câblage du conteneur par
+`infra.adapter.storage.wiring`.

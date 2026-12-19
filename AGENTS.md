@@ -609,7 +609,6 @@ Regles :
 | `domain.customer` | `tests/Domain/Customer/Unit` | non |
 | `domain.ordering` | `tests/Domain/Ordering/Unit` | non |
 | `domain.shared` | `tests/Domain/SharedKernel/Unit` | non |
-| `infra.adapter.catalog` | `tests/Infrastructure/Unit/Adapter/Catalog` | non |
 | `infra.adapter.cache` | `tests/Infrastructure/Unit/Adapter/Cache` | non |
 | `infra.adapter.storage` | `tests/Infrastructure/Unit/Adapter/Storage` | non |
 | `infra.adapter.storage.wiring` | `tests/Infrastructure/Integration/Adapter/Storage` | non |

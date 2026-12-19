@@ -64,7 +64,7 @@ services:
         endpoint: '%app.storage.endpoint%'
         pathStyleEndpoint: '%app.storage.path_style_endpoint%'
 
-  App\Infrastructure\Adapter\Catalog\Storage\S3ProductImageStorage:
+  App\Infrastructure\Adapter\Storage\Catalog\S3ProductImageStorage:
     arguments:
       $bucket: '%app.product_image.bucket%'
 

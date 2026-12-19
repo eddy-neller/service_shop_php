@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Infrastructure\Unit\Adapter\Catalog\Storage;
+namespace App\Tests\Infrastructure\Unit\Adapter\Storage\Catalog;
 
-use App\Infrastructure\Adapter\Catalog\Storage\ProductImageUrlResolver;
+use App\Infrastructure\Adapter\Storage\Catalog\ProductImageUrlResolver;
 use PHPUnit\Framework\TestCase;
 
 final class ProductImageUrlResolverTest extends TestCase

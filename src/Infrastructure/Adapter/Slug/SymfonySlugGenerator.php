@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Infrastructure\Adapter\Catalog;
+namespace App\Infrastructure\Adapter\Slug;
 
 use App\Application\Shared\Port\SlugGeneratorInterface;
 use App\Domain\SharedKernel\ValueObject\Slug;

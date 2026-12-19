@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Infrastructure\Unit\Adapter\Catalog\Storage;
+namespace App\Tests\Infrastructure\Unit\Adapter\Storage\Catalog;
 
 use App\Application\Shared\Port\FileInterface;
-use App\Infrastructure\Adapter\Catalog\Storage\S3ProductImageStorage;
+use App\Infrastructure\Adapter\Storage\Catalog\S3ProductImageStorage;
 use AsyncAws\S3\S3Client;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;

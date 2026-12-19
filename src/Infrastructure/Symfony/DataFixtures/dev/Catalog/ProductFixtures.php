@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Symfony\DataFixtures\dev\Catalog;
 
-use App\Infrastructure\Adapter\Catalog\Storage\S3ProductImageStorage;
+use App\Infrastructure\Adapter\Storage\Catalog\S3ProductImageStorage;
 use App\Infrastructure\Persistence\Mongo\Catalog\CategoryDocument;
 use App\Infrastructure\Persistence\Mongo\Catalog\ProductDocument;
 use App\Infrastructure\Symfony\DataFixtures\DataFixturesTrait;

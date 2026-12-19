@@ -42,14 +42,14 @@
 |---|---|---|
 | `Shared\Port\ClockInterface` | `SystemClock` | `Adapter/Time/` |
 | `Shared\Port\TransactionalInterface` | `MongoTransactional` | `Persistence/Mongo/` |
-| `Shared\Port\SlugGeneratorInterface` | `SymfonySlugGenerator` | `Adapter/Catalog/` |
+| `Shared\Port\SlugGeneratorInterface` | `SymfonySlugGenerator` | `Adapter/Slug/` |
 | `Shared\Port\FileInterface` | `SymfonyFileAdapter` | **`src/Presentation/Shared/Adapter/`** |
 | `Shared\Port\DomainEventBusInterface` | `MongoDomainEventBus` | `Symfony/Messenger/Event/Domain/` |
 | `Catalog\Port\CategoryRepositoryInterface` | `MongoCategoryRepository` | `Persistence/Mongo/Catalog/` |
 | `Catalog\Port\ProductRepositoryInterface` | `MongoProductRepository` | `Persistence/Mongo/Catalog/` |
-| `Catalog\Port\ProductImageUrlResolverInterface` | `ProductImageUrlResolver` | `Adapter/Catalog/Storage/` |
-| `Catalog\Port\ProductImageStorageInterface` | `S3ProductImageStorage` | `Adapter/Catalog/Storage/` |
-| `Catalog\Port\ProductImageValidatorInterface` | `NativeProductImageValidator` | `Adapter/Catalog/Storage/` |
+| `Catalog\Port\ProductImageUrlResolverInterface` | `ProductImageUrlResolver` | `Adapter/Storage/Catalog/` |
+| `Catalog\Port\ProductImageStorageInterface` | `S3ProductImageStorage` | `Adapter/Storage/Catalog/` |
+| `Catalog\Port\ProductImageValidatorInterface` | `NativeProductImageValidator` | `Adapter/Storage/Catalog/` |
 
 Deux points contre-intuitifs dans ce tableau :
 
@@ -103,6 +103,25 @@ production : [`docs/image_storage.md`](../../docs/image_storage.md).
 
 > Avant de créer une interface dans `src/Application/…/Port`, vérifier qu'elle est bien injectée par
 > un handler ou un service applicatif. Sinon → `src/Infrastructure/`.
+
+---
+
+## Rangement de `Adapter/` — règle
+
+**`Adapter/` est rangé par fonction**, jamais par module : `Cache/`, `Encoder/`, `Slug/`,
+`Storage/`, `Time/`, `Uuid/`. Dans une fonction que plusieurs modules implémentent, **un dossier par
+module**, et ce qui leur est commun reste à plat à côté d'eux :
+
+```text
+Adapter/Storage/
+├── BoundedS3ClientFactory.php   le client S3 borné, commun à tous les modules
+└── Catalog/                     S3ProductImageStorage, NativeProductImageValidator, ProductImageUrlResolver
+```
+
+Une nouvelle fonction ouvre son dossier au premier niveau d'`Adapter/`, sur le même modèle. C'est
+la règle de `service_community`, qui l'applique à cinq modules.
+
+`tests/` le reproduit.
 
 ---
 
@@ -360,7 +379,7 @@ Deux périmètres, jamais mélangés :
 - **`tests/Infrastructure/Unit/`** — `PHPUnit\Framework\TestCase` uniquement. Aucun `bootKernel()`,
   aucun accès conteneur, aucune base : l'adapter est instancié à la main avec des doubles.
   Suites : `infra.symfony.command`, `infra.symfony.messenger`, `infra.api-platform.encoder`,
-  `infra.api-platform.serializer`, `infra.adapter.catalog`.
+  `infra.api-platform.serializer`, `infra.adapter.cache`, `infra.adapter.storage`.
 - **`tests/Infrastructure/Integration/`** — `KernelTestCase`, via `MongoPersistenceTestCase` : ce
   qu'on ne peut vérifier qu'avec un vrai MongoDB (mapping, index, transactions). Suite :
   `infra.persist`. Plus `infra.symfony.messenger.wiring`, qui ne touche pas MongoDB : elle construit
