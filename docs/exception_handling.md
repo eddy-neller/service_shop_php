@@ -19,7 +19,7 @@ connaît ni HTTP ni Symfony : la correspondance est définie uniquement dans
 Les interfaces marqueur vivent dans `src/Domain/SharedKernel/Exception/`. Les exceptions du
 catalogue héritent de `CatalogDomainException`, elle-même rattachée à `ShopDomainException` puis à
 `DomainException`. Elles implémentent en plus l'interface qui décrit leur sens HTTP : l'héritage
-reste propre au bounded context et la catégorie est transversale.
+reste propre au module et la catégorie est transversale.
 
 ```text
 DomainException                              fallback 400

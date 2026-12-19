@@ -7,7 +7,7 @@ namespace App\Domain\Customer\ValueObject;
 use App\Domain\SharedKernel\ValueObject\Uuid;
 
 /**
- * Represents the identity of an account in the User bounded context.
+ * Represents the identity of an account in the Identity bounded context (service_identity).
  */
 final readonly class UserAccountId
 {
