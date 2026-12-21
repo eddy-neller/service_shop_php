@@ -10,13 +10,17 @@ use App\Infrastructure\Symfony\DataFixtures\DataFixturesTrait;
 use Doctrine\Bundle\MongoDBBundle\Fixture\Fixture;
 use Doctrine\Bundle\MongoDBBundle\Fixture\FixtureGroupInterface;
 use Doctrine\Persistence\ObjectManager;
-use Ramsey\Uuid\Uuid;
 
 /**
- * Clients de demonstration avec leurs adresses embarquees.
+ * Les clients des comptes de demonstration d'identity, sous **les memes identifiants** :
+ * `venom`, `marine` et `anna`, avec leurs adresses, puis `user_1` a `user_30`, sans adresse. On
+ * se connecte chez identity avec l'un d'eux, et le `sub` du token designe ici un client qui
+ * existe deja.
  *
- * Shop ne connait pas la base Identity : les `userAccountId` sont donc des UUID de
- * fixture et non des relations vers un utilisateur d'un autre service.
+ * Il faut les ecrire ici parce que les fixtures d'identity ne passent pas par son outbox : le bus
+ * ne les provisionnera jamais. Les identifiants sont recopies de `UserFixtures` (service_identity),
+ * qui explique leur schema ; aucun code n'est partage (`back_php/AGENTS.md`, regle 3), donc un
+ * identifiant change la-bas doit l'etre ici aussi.
  */
 final class CustomerFixtures extends Fixture implements FixtureGroupInterface
 {
@@ -24,6 +28,7 @@ final class CustomerFixtures extends Fixture implements FixtureGroupInterface
 
     private const array CUSTOMERS = [
         'venom' => [
+            'userAccountId' => '00000000-0000-4000-8000-000000000001',
             'reference' => 'customer_venom',
             'addresses' => [
                 ['label' => 'Maison', 'firstname' => 'Eddy', 'lastname' => 'Neller', 'company' => 'EN Develop', 'street' => '10 rue de la Paix', 'zipCode' => '75001', 'city' => 'Paris', 'country' => 'France', 'phone' => '+33 1 23 45 67 89'],
@@ -32,6 +37,7 @@ final class CustomerFixtures extends Fixture implements FixtureGroupInterface
             ],
         ],
         'marine' => [
+            'userAccountId' => '00000000-0000-4000-8000-000000000002',
             'reference' => 'customer_marine',
             'addresses' => [
                 ['label' => 'Bureau', 'firstname' => 'Marine', 'lastname' => 'Durand', 'company' => null, 'street' => '25 avenue Victor Hugo', 'zipCode' => '69001', 'city' => 'Lyon', 'country' => 'France', 'phone' => '+33 4 12 34 56 78'],
@@ -40,6 +46,7 @@ final class CustomerFixtures extends Fixture implements FixtureGroupInterface
             ],
         ],
         'anna' => [
+            'userAccountId' => '00000000-0000-4000-8000-000000000003',
             'reference' => 'customer_anna',
             'addresses' => [
                 ['label' => 'Appartement', 'firstname' => 'Anna', 'lastname' => 'Martin', 'company' => null, 'street' => '5 boulevard des Alpes', 'zipCode' => '38000', 'city' => 'Grenoble', 'country' => 'France', 'phone' => '+33 6 98 76 54 32'],
@@ -49,9 +56,16 @@ final class CustomerFixtures extends Fixture implements FixtureGroupInterface
         ],
     ];
 
+    /** `user_1` a `user_30` : `UserFixtures::NB_USER` chez identity. */
+    private const int GENERATED_CUSTOMER_COUNT = 30;
+
+    private const string ID_PATTERN = '00000000-0000-4000-8000-%012d';
+
+    private const int GENERATED_CUSTOMER_ID_OFFSET = 1000;
+
     public function load(ObjectManager $manager): void
     {
-        foreach (self::CUSTOMERS as $username => $data) {
+        foreach ($this->customers() as $username => $data) {
             $customer = $this->createCustomer($username, $data);
             $this->addReference($data['reference'], $customer);
             $manager->persist($customer);
@@ -65,7 +79,7 @@ final class CustomerFixtures extends Fixture implements FixtureGroupInterface
         $timestamps = $this->generateTimestamps();
         $customer = new CustomerDocument();
         $customer->id = $this->fixtureId('dev:customer', $username);
-        $customer->userAccountId = Uuid::uuid5(Uuid::NAMESPACE_OID, 'shop-dev-user:' . $username)->toString();
+        $customer->userAccountId = $data['userAccountId'];
         $customer->status = 1;
         $customer->createdAt = $timestamps['createdAt'];
         $customer->updatedAt = $timestamps['updatedAt'];
@@ -102,5 +116,19 @@ final class CustomerFixtures extends Fixture implements FixtureGroupInterface
     public static function getGroups(): array
     {
         return ['dev'];
+    }
+
+    private function customers(): array
+    {
+        $customers = self::CUSTOMERS;
+        for ($index = 1; $index <= self::GENERATED_CUSTOMER_COUNT; ++$index) {
+            $customers['user_' . $index] = [
+                'userAccountId' => sprintf(self::ID_PATTERN, self::GENERATED_CUSTOMER_ID_OFFSET + $index),
+                'reference' => 'customer_user_' . $index,
+                'addresses' => [],
+            ];
+        }
+
+        return $customers;
     }
 }
