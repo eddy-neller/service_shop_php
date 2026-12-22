@@ -278,12 +278,12 @@ cv:
 ## Execute tous les controles QA (comme le hook de pre-commit)
 .PHONY: grumphp
 grumphp:
-	@$(APP) sh -c "vendor/bin/grumphp run"
+	@$(APP) sh -c "vendor/bin/grumphp run --no-interaction"
 
 ## Execute les controles QA sur les fichiers stages
 .PHONY: grumphp-cm
 grumphp-cm:
-	@$(APP) sh -c "vendor/bin/grumphp git:pre-commit"
+	@$(APP) sh -c "vendor/bin/grumphp git:pre-commit --no-interaction"
 
 ## Run phpunit tests
 .PHONY: unit

@@ -1,6 +1,11 @@
 grumphp:
   hooks_dir: resources/hooks
   process_timeout: 300
+  # Jamais de question : sur un échec de phpcsfixer ou de rector, GrumPHP proposerait de corriger
+  # (« I can fix some stuff automatically… ») et attendrait une réponse dès qu'il a un TTY, comme
+  # sous `make grumphp`. On corrige soi-même : `make phpcsfixer_fix`, `make rector`.
+  fixer:
+    enabled: false
   ascii:
     failed: resources/ascii/grumpy.txt
     succeeded: resources/ascii/happy.txt
