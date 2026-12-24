@@ -1,9 +1,9 @@
 <?xml version="1.0"?>
-<ruleset name="E.N Shop Service - PHPMD rule set"
+<ruleset name="E.N Develop v3 Service - PHPMD rule set"
          xmlns="http://pmd.sf.net/ruleset/1.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://pmd.sf.net/ruleset/1.0.0 http://pmd.sf.net/ruleset_xml_schema.xsd">
-    <description>E.N Shop Service Shop rules to ensure code quality</description>
+    <description>E.N Develop v3 Service Shop rules to ensure code quality</description>
 
     <rule ref="rulesets/cleancode.xml">
         <exclude name="StaticAccess"/>

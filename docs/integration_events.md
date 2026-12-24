@@ -246,7 +246,7 @@ d'un bout à l'autre (attentes de 1, 2, 4, 8, 16 puis 30 s), a journalisé « re
 failed attempts » au retour du bus, et le client d'un événement publié aussitôt a été créé en 4 s.
 
 Le même point, en **coupure silencieuse**, le 2026-10-24 : `docker network disconnect
-en_shop_php_bus` sur le worker, LocalStack intact. Avant le correctif, sa connexion vers SQS est
+en_develop_v3_php_bus` sur le worker, LocalStack intact. Avant le correctif, sa connexion vers SQS est
 restée `ESTABLISHED`, aucun avertissement en dix minutes, et un message publié après le
 rebranchement est resté dans la file : seul `--time-limit=3600` l'aurait débloqué. Après, sur une
 coupure de 2 min 30 : premier avertissement à 17 s (« Operation timed out after 30000
@@ -254,8 +254,8 @@ milliseconds »), attentes de 1, 2, 4, 8 puis 16 s, un seul « reachable again �
 rebranchement, le message consommé dans les 3 s — même PID d'un bout à l'autre.
 
 ```bash
-docker network disconnect en_shop_php_bus en_shop_php_service_shop-worker-1   # la coupure
-docker network connect en_shop_php_bus en_shop_php_service_shop-worker-1      # le retour
+docker network disconnect en_develop_v3_php_bus en_develop_v3_php_service_shop-worker-1   # la coupure
+docker network connect en_develop_v3_php_bus en_develop_v3_php_service_shop-worker-1      # le retour
 ```
 
 Le point 5, refait le même jour avec `UndecodableIntegrationEvent` : deux corps cassés publiés sur le

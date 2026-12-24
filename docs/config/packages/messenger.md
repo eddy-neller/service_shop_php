@@ -196,7 +196,7 @@ options:
   injoignable fait attendre le consommateur (1 s à 30 s) au lieu de le tuer. Sans lui, Supervisor le
   passait `FATAL` après une vingtaine de minutes de panne — [`../../integration_events.md`](../../integration_events.md).
 
-Seul le conteneur `worker` rejoint le réseau `en_shop_php_bus` (cf. `docker-compose.override.yaml`).
+Seul le conteneur `worker` rejoint le réseau `en_develop_v3_php_bus` (cf. `docker-compose.override.yaml`).
 Conséquence à connaître : **`messenger:stats` sans argument échoue depuis `app`**, qui ne peut pas
 joindre SQS. C'est le cloisonnement qui fonctionne, pas un bug — lancer la commande depuis `worker`,
 ou lui passer les transports locaux.

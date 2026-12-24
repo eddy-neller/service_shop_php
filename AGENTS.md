@@ -269,7 +269,7 @@ En production (`make up-prod`) :
 front ──> gateway Kong :20800 ──> varnish (alias `service-shop`) ──> nginx ──> app (php-fpm:9000)
           (back_php/gateway)      │                                          worker (Messenger)
                                   │                                              │
-                                  └── reseau `en_shop_php_edge` ────────────────┘
+                                  └── reseau `en_develop_v3_php_edge` ───────────┘
                                                                              ├─ mongodb (replica set rs0)
                                                                              ├─ rabbitmq (broker interne)
                                                                              └─ redis (cache de queries)
@@ -281,8 +281,8 @@ nginx afin que le profiler Symfony decrive chaque requete.
 ### Le worker, et lui seul, rejoint le bus
 
 ```text
-worker ──> reseau `en_shop_php_bus` ──> aws_local : LocalStack (SNS + SQS)
-           (dev uniquement)             — en production, AWS, joint par l'egress normal
+worker ──> reseau `en_develop_v3_php_bus` ──> aws_local : LocalStack (SNS + SQS)
+           (dev uniquement)                   — en production, AWS, joint par l'egress normal
 ```
 
 C'est lui qui consomme la file `shop-user-events` ([`docs/integration_events.md`](docs/integration_events.md)).
@@ -305,14 +305,14 @@ Deux consequences a connaitre :
 — exactement ce que ce fichier interdit depuis le jalon 1.
 
 Ce n'est pas le cas parce que **`make network` cree les reseaux lui-meme** (`docker network create …
-|| true`, idempotent), et que `make up` en depend. Il y en a deux : `en_shop_php_edge` pour la
-passerelle, `en_shop_php_bus` pour le worker. Creer un reseau ne suppose aucune autre stack
+|| true`, idempotent), et que `make up` en depend. Il y en a deux : `en_develop_v3_php_edge` pour la
+passerelle, `en_develop_v3_php_bus` pour le worker. Creer un reseau ne suppose aucune autre stack
 demarree : `make up` puis `curl localhost:20910/health` fonctionne toujours passerelle **et** brique
 `aws_local` eteintes, y compris apres un `docker network rm`. **Ne pas deplacer cette creation dans
 le depot de la passerelle ni dans celui de la brique.**
 
 Le cloisonnement, lui, est renforce et non affaibli : en **production**, seul `varnish` rejoint
-`en_shop_php_edge`; en **developpement**, l'override y attache directement `nginx` pour conserver un
+`en_develop_v3_php_edge`; en **developpement**, l'override y attache directement `nginx` pour conserver un
 profiler fiable. MongoDB, RabbitMQ, Redis et le service non expose restent sur le reseau par defaut de la
 stack, donc la regle « aucun acces a la base de `service_identity` » est garantie **par la
 topologie**, pas par discipline. Un reseau unique a plat la retrograderait en simple convention,
@@ -561,7 +561,7 @@ cp .env.dist .env                     # puis renseigner APP_SECRET
 make install          # build + up + vendors + cles de test + index Mongo
 make up / make down
 make up-prod          # topologie de production : Varnish porte `service-shop`
-make network          # cree `en_shop_php_edge` s'il est absent (idempotent, appele par `up`)
+make network          # cree `en_develop_v3_php_edge` s'il est absent (idempotent, appele par `up`)
 make unit             # toute la suite
 make unit-suite s=... # une suite (cf. phpunit.dist.xml)
 make unit-coverage    # coverage HTML dans coverage/
@@ -786,8 +786,8 @@ C=$(reads); echo "miss=$((B-A)) hit=$((C-B))"   # miss > 0, hit = 0
 - [ ] `public/bundles/` et `config/jwt/public.pem` ne sont **pas** exclus par `.dockerignore`.
 - [ ] Aucun `container_name` sur `app`, `worker` ou `nginx` — ils doivent rester replicables.
 - [ ] `app` et `worker` partagent la meme image (ancre `&app_image`), jamais deux Dockerfile.
-- [ ] En dev, `nginx` joint `en_shop_php_edge` sous l'alias `service-shop`; en prod, c'est `varnish`.
-- [ ] Seul `worker` rejoint `en_shop_php_bus`, et il liste `default` a cote.
+- [ ] En dev, `nginx` joint `en_develop_v3_php_edge` sous l'alias `service-shop`; en prod, c'est `varnish`.
+- [ ] Seul `worker` rejoint `en_develop_v3_php_bus`, et il liste `default` a cote.
 - [ ] Les images de produit vont dans le bucket S3, jamais sur le disque ; en dev, l'emulateur `s3`
       reste sur le reseau par defaut de la stack, et nginx n'en relaie que les GET.
 - [ ] Aucune suite ne depend d'un S3 : `InMemoryProductImageStorage` en test, aliase sous

@@ -1,8 +1,8 @@
-name: en_shop_php_service_shop
+name: en_develop_v3_php_service_shop
 
 services:
   mongodb:
-    container_name: en_shop_php_service_shop_mongodb
+    container_name: en_develop_v3_php_service_shop_mongodb
     restart: unless-stopped
     build:
       context: ./docker/mongodb
@@ -38,7 +38,7 @@ services:
       context: .
       dockerfile: ./docker/app/Dockerfile
       target: prod
-    image: &app_image en_shop_php_service_shop_app:latest
+    image: &app_image en_develop_v3_php_service_shop_app:latest
     depends_on:
       mongodb:
         condition: service_healthy
@@ -87,7 +87,7 @@ services:
       - ./docker/nginx/conf.d:/etc/nginx/conf.d:rw
 
   varnish:
-    container_name: en_shop_php_service_shop_varnish
+    container_name: en_develop_v3_php_service_shop_varnish
     restart: unless-stopped
     depends_on:
       - nginx
@@ -96,7 +96,7 @@ services:
       dockerfile: ./Dockerfile
 
   rabbitmq:
-    container_name: en_shop_php_service_shop_rabbitmq
+    container_name: en_develop_v3_php_service_shop_rabbitmq
     restart: unless-stopped
     build:
       context: ./docker/rabbitmq
@@ -115,7 +115,7 @@ services:
       - rabbitmq_data:/var/lib/rabbitmq
 
   redis:
-      container_name: en_shop_php_service_shop_redis
+      container_name: en_develop_v3_php_service_shop_redis
       restart: unless-stopped
       build:
           context: ./docker/redis

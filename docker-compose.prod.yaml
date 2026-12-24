@@ -9,4 +9,4 @@ services:
 networks:
   edge:
     external: true
-    name: en_shop_php_edge
+    name: en_develop_v3_php_edge

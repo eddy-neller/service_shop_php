@@ -18,7 +18,7 @@ developpement : gateway Kong / localhost:20910 → service-shop (edge) → nginx
 worker ───────────────────────┘
 ```
 
-En production, Varnish est raccordé au réseau externe `en_shop_php_edge` sous l'alias public
+En production, Varnish est raccordé au réseau externe `en_develop_v3_php_edge` sous l'alias public
 `service-shop`, consommé par Kong. En développement, l'override y raccorde directement nginx avec
 ce même alias, afin que le profiler Symfony reflète chaque requête. MongoDB, Redis et le service qui
 n'est pas exposé restent sur le réseau Compose `default` : la passerelle et les autres bounded
@@ -47,7 +47,7 @@ l’agrégat et de l’outbox.
 ## Une image, deux rôles
 
 `app` et `worker` réemploient l’ancre de build et l’image
-`en_shop_php_service_shop_app:latest`. `SUPERVISOR_ROLE` sélectionne les processus :
+`en_develop_v3_php_service_shop_app:latest`. `SUPERVISOR_ROLE` sélectionne les processus :
 
 - `web` démarre PHP-FPM ;
 - `worker` démarre les deux consommateurs `domain_events`.

@@ -92,8 +92,8 @@ printf("%s LOCK_DSN=%s obtenu=%s\n", gethostname(), $_SERVER['LOCK_DSN'], $ok ? 
 if ($ok) { sleep(4); $lock->release(); }
 PHP
 
-docker exec -i en_shop_php_service_shop-app-2 php < /tmp/lock_proof.php &
-docker exec -i -e DELAY_MS=1000 en_shop_php_service_shop-worker-1 php < /tmp/lock_proof.php
+docker exec -i en_develop_v3_php_service_shop-app-2 php < /tmp/lock_proof.php &
+docker exec -i -e DELAY_MS=1000 en_develop_v3_php_service_shop-worker-1 php < /tmp/lock_proof.php
 wait
 # attendu : un OUI, un non. Deux OUI = les répliques ne partagent pas leurs verrous.
 ```

@@ -7,7 +7,7 @@ help:
 	@printf "\e[1;30m To change the following variables please edit makefile.conf \e[0m\n";
 	@printf "\n \e[1;30m############################################################\e[0m\n\n"
 	@printf "\n"
-	@printf "\e[3m	Usage limited to : E.N Shop Service Shop PHP \e[0m\n\n";
+	@printf "\e[3m	Usage limited to : E.N Develop v3 Service Shop PHP \e[0m\n\n";
 	@printf "\n"
 	@printf "\e[33m	Usage:\e[0m";
 	@printf "   make [option]\n"
@@ -105,8 +105,8 @@ dc:
 ##   propriété « le service démarre seul » (cf. AGENTS.md).
 .PHONY: network
 network:
-	@docker network create en_shop_php_edge 2>/dev/null || true
-	@docker network create en_shop_php_bus 2>/dev/null || true
+	@docker network create en_develop_v3_php_edge 2>/dev/null || true
+	@docker network create en_develop_v3_php_bus 2>/dev/null || true
 
 ## Crée et demarre les containers (plusieurs instances de `app`)
 ##   Surcharge du nombre d'instances : make up APP_REPLICAS=4
@@ -371,7 +371,7 @@ consume-async: ## Depile le transport async (RabbitMQ interne)
 	@$(APP) bin/console messenger:consume async -vv
 
 ## Seule cible qui s'execute dans `worker` et non dans `app` : seul le worker rejoint le reseau
-## `en_shop_php_bus`, donc seul lui resout `aws-local`. Depuis `app`, la commande echouerait sur
+## `en_develop_v3_php_bus`, donc seul lui resout `aws-local`. Depuis `app`, la commande echouerait sur
 ## « Could not resolve host ». `$(DOCKER) exec` est ecrit en clair ici plutot que par une macro,
 ## pour qu'un `makefile.conf` plus ancien ne la laisse pas vide — la commande tournerait alors sur
 ## l'hote. Brique `aws_local` demarree requise : ce service demarre seul, mais ne consomme pas un

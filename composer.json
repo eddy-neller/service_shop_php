@@ -1,6 +1,6 @@
 {
-    "name": "en-shop/service-shop",
-    "description": "E.N Shop Service Shop",
+    "name": "en-develop-v3/service-shop",
+    "description": "E.N Develop v3 Service Shop",
     "type": "project",
     "license": "proprietary",
     "minimum-stability": "stable",
