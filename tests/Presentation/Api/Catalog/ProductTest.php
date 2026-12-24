@@ -164,6 +164,18 @@ final class ProductTest extends BaseTest
         }
     }
 
+    /** Un parametre inconnu serait ignore sans erreur : la recherche doit donc ecarter des lignes. */
+    public function testColCatalogProductSearchesByTitle(): void
+    {
+        foreach (['Product title 1', 'Product title 2'] as $title) {
+            $response = $this->request(Request::METHOD_GET, self::URL_API_OPE, ['query' => ['q' => strtoupper($title)]]);
+
+            self::assertNotNull($response);
+            self::assertResponseIsSuccessful();
+            self::assertSame([$title], array_column($response->toArray(), 'title'));
+        }
+    }
+
     public static function provideCreateCatalogProductSuccess(): Generator
     {
         $fakeData = self::getFakeDataCatalogProduct();

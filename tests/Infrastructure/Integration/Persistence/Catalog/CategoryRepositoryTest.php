@@ -8,6 +8,8 @@ use App\Domain\Catalog\Model\Category;
 use App\Infrastructure\Persistence\Mongo\Catalog\CategoryDocument;
 use App\Tests\Infrastructure\Integration\Persistence\MongoPersistenceTestCase;
 use DateTimeImmutable;
+use Generator;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 final class CategoryRepositoryTest extends MongoPersistenceTestCase
 {
@@ -78,6 +80,38 @@ final class CategoryRepositoryTest extends MongoPersistenceTestCase
         self::assertTrue($this->categories->isDescendantOf($grandchild->getId(), $root->getId()));
         self::assertFalse($this->categories->isDescendantOf($root->getId(), $grandchild->getId()));
         self::assertFalse($this->categories->isDescendantOf($root->getId(), $root->getId()));
+    }
+
+    public static function provideTitleSearch(): Generator
+    {
+        yield 'part of a title, whatever the case' => ['STRAP', ['Strap cuir']];
+        yield 'accents may be left out' => ['etui', ['Petit étui', 'Étui rigide']];
+        yield 'accents may be typed for a title without any' => ['strâp', ['Strap cuir']];
+        yield 'spaces around the text are ignored' => ['  cuir ', ['Strap cuir']];
+        yield 'a pattern character is an ordinary one' => ['.*', []];
+        yield 'an unknown text excludes everything' => ['zzz', []];
+        yield 'an empty text filters nothing' => [' ', ['Petit étui', 'Strap cuir', 'Étui rigide']];
+    }
+
+    /**
+     * @param list<string> $expected
+     */
+    #[DataProvider('provideTitleSearch')]
+    public function testListSearchesTheTitle(string $search, array $expected): void
+    {
+        $this->transactional->transactional(function (): void {
+            foreach (['Étui rigide', 'Petit étui', 'Strap cuir'] as $title) {
+                $this->categories->save($this->aCategory($title));
+            }
+        });
+
+        $result = $this->categories->list(['q' => $search], ['title' => 'ASC'], 1, 10);
+
+        self::assertSame($expected, array_map(
+            static fn (Category $category): string => $category->getTitle()->toString(),
+            $result['items'],
+        ));
+        self::assertSame(count($expected), $result['totalItems']);
     }
 
     public function testFindTreeByIdBatchLoadsTheHasChildrenStateOfDirectChildren(): void

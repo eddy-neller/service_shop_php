@@ -56,7 +56,8 @@ Le provider lit les filtres bruts dans `$context['filters']`, normalise `page`, 
 
 | Parametre | Role |
 | --- | --- |
-| `title`, `subtitle`, `description` | recherche textuelle |
+| `q` | recherche dans le titre, sans casse ni accents obligatoires |
+| `title`, `subtitle`, `description` | recherche textuelle, champ par champ, sans casse ; les accents comptent |
 | `category` | filtre par UUID de categorie |
 | `page`, `itemsPerPage` | pagination client |
 | `order[title]`, `order[category.title]`, `order[price]`, `order[createdAt]` | tri `asc` ou `desc` |

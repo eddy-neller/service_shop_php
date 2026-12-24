@@ -227,6 +227,11 @@ final readonly class MongoCategoryRepository implements CategoryRepositoryInterf
      */
     private function applyFilters(Builder $builder, array $filters): Builder
     {
+        $titleSearch = TitleSearch::fromRaw($filters['q'] ?? null);
+        if (null !== $titleSearch) {
+            $builder->field('title')->equals($titleSearch);
+        }
+
         $levelValue = filter_var($filters['level'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
         if (false !== $levelValue) {
             $builder->field('level')->equals((int) $levelValue);

@@ -130,6 +130,18 @@ final class CategoryTest extends BaseTest
         );
     }
 
+    /** Un parametre inconnu serait ignore sans erreur : la recherche doit donc ecarter des lignes. */
+    public function testColCatalogCategorySearchesByTitle(): void
+    {
+        foreach (['Shop category level 0 title 1', 'Shop category level 0 title 2'] as $title) {
+            $response = $this->request(Request::METHOD_GET, self::URL_API_OPE, ['query' => ['q' => strtoupper($title)]]);
+
+            self::assertNotNull($response);
+            self::assertResponseIsSuccessful();
+            self::assertSame([$title], array_column($response->toArray(), 'title'));
+        }
+    }
+
     public static function provideCreateCatalogCategorySuccess(): Generator
     {
         $fakeData = self::getFakeDataCatalogCategory();

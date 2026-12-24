@@ -86,6 +86,48 @@ final class ProductRepositoryTest extends MongoPersistenceTestCase
         self::assertSame(1, $res['totalItems']);
     }
 
+    public function testListSearchesTheTitleOnly(): void
+    {
+        $this->saveCases();
+
+        self::assertSame(['Étui rigide'], $this->titlesOf(['q' => 'etui']));
+        // Chaque produit a pour sous-titre « Sous-titre de … ».
+        self::assertSame([], $this->titlesOf(['q' => 'sous-titre']));
+    }
+
+    public function testTheTitleSearchAddsUpWithTheTitleFilter(): void
+    {
+        $this->saveCases();
+
+        self::assertSame(['Housse rigide'], $this->titlesOf(['title' => 'rigide', 'q' => 'housse']));
+        self::assertSame([], $this->titlesOf(['title' => 'souple', 'q' => 'etui']));
+    }
+
+    private function saveCases(): void
+    {
+        $cases = $this->aCategory('Transport');
+
+        $this->transactional->transactional(function () use ($cases): void {
+            $this->categories->save($cases);
+            foreach (['Étui rigide', 'Housse rigide', 'Housse souple'] as $title) {
+                $this->products->save($this->aProduct($title, $cases->getId()));
+            }
+        });
+    }
+
+    /**
+     * @param array<string, mixed> $filters
+     *
+     * @return list<string>
+     */
+    private function titlesOf(array $filters): array
+    {
+        return array_map(
+            static fn (array $item): string => $item['product']->getTitle()->toString(),
+            $this->products->list($filters, ['title' => 'ASC'], 1, 10)['items'],
+        );
+    }
+
     public function testFindByIdsResolvesSeveralProductsInOneRead(): void
     {
         $guitares = $this->aCategory('Guitares');

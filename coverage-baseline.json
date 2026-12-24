@@ -1,8 +1,8 @@
 {
-    "src/Infrastructure/Adapter/Storage/Catalog/S3ProductImageStorage.php": 1,
     "src/Infrastructure/Adapter/Encoder/MultipartDecoder.php": 3,
+    "src/Infrastructure/Adapter/Storage/Catalog/S3ProductImageStorage.php": 1,
     "src/Infrastructure/Persistence/Mongo/Catalog/MongoCategoryRepository.php": 3,
-    "src/Infrastructure/Persistence/Mongo/Catalog/MongoProductRepository.php": 8,
+    "src/Infrastructure/Persistence/Mongo/Catalog/MongoProductRepository.php": 7,
     "src/Infrastructure/Persistence/Mongo/Customer/CustomerMapper.php": 1,
     "src/Infrastructure/Persistence/Mongo/Customer/MongoCustomerRepository.php": 6,
     "src/Infrastructure/Persistence/Mongo/Outbox/DomainEventOutbox.php": 12,

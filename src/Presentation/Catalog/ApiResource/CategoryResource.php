@@ -73,6 +73,13 @@ use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
             openapi: new Model\Operation(
                 parameters: [
                     new Model\Parameter(
+                        name: 'q',
+                        in: 'query',
+                        description: 'Searches the title, whatever the case and with or without accents.',
+                        required: false,
+                        schema: ['type' => 'string'],
+                    ),
+                    new Model\Parameter(
                         name: 'level',
                         in: 'query',
                         required: false,

@@ -231,6 +231,12 @@ final readonly class MongoProductRepository implements ProductRepositoryInterfac
             }
         }
 
+        $titleSearch = TitleSearch::fromRaw($filters['q'] ?? null);
+        if (null !== $titleSearch) {
+            // `addAnd()` et non `field('title')` : ce dernier remplacerait le filtre `title` ci-dessus.
+            $builder->addAnd($builder->expr()->field('title')->equals($titleSearch));
+        }
+
         $categoryId = $this->normalizeCategoryFilter($filters['category'] ?? null);
         if (null !== $categoryId) {
             $builder->field('categoryId')->equals($categoryId);

@@ -22,6 +22,7 @@ use DateTimeImmutable;
 use Doctrine\ODM\MongoDB\DocumentManager;
 use MongoDB\Database;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\String\Slugger\AsciiSlugger;
 use Throwable;
 
 /**
@@ -110,7 +111,7 @@ abstract class MongoPersistenceTestCase extends KernelTestCase
 
     protected function slugify(string $value): string
     {
-        return strtolower(str_replace(' ', '-', $value));
+        return (new AsciiSlugger())->slug($value)->lower()->toString();
     }
 
     /**
