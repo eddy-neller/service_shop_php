@@ -6,7 +6,7 @@
 #
 # Aucune variable secrete n'est requise. La base MongoDB est jetable, et la suite
 # signe ses tokens avec la paire versionnee de config/jwt/test/.
-image: registry.gitlab.com/en-shop/back-php/serv-shop:ci
+image: registry.gitlab.com/en-develop-v3/back-php/serv-shop:ci
 
 stages:
   - test
