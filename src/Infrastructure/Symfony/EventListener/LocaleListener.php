@@ -35,9 +35,9 @@ final readonly class LocaleListener
     }
 
     /**
-     * Le repli n'est pas cosmetique. `kernel.enabled_locales` est vide dans ce service, donc
-     * `getPreferredLanguage([])` rend `null` des qu'une requete arrive sans `Accept-Language` —
-     * ce que fait tout appel `curl`, toute sonde de supervision et tout client HTTP par defaut.
+     * Le repli n'est pas cosmetique. Si `kernel.enabled_locales` est vide, `getPreferredLanguage([])`
+     * rend `null` des qu'une requete arrive sans `Accept-Language` — ce que fait tout appel `curl`,
+     * toute sonde de supervision et tout client HTTP par defaut.
      * Gedmo refuse alors la locale vide et repond 500, y compris sur `GET /health`, dont le
      * contrat est justement de repondre seul et sans condition.
      */

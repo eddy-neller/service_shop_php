@@ -10,6 +10,6 @@ final class InvalidAddressException extends CustomerDomainException implements I
 {
     public static function lengthOutOfRange(string $label, int $min, int $max): self
     {
-        return new self(sprintf('%s must be between %d and %d characters.', $label, $min, $max));
+        return new self('%label% must be between %min% and %max% characters.', parameters: ['%label%' => $label, '%min%' => $min, '%max%' => $max]);
     }
 }

@@ -10,6 +10,6 @@ final class InvalidCustomerStatusException extends CustomerDomainException imple
 {
     public static function unsupported(int $value): self
     {
-        return new self(sprintf('Unsupported status: %d.', $value));
+        return new self('Unsupported status: %value%.', parameters: ['%value%' => $value]);
     }
 }

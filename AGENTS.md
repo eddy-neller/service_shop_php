@@ -495,10 +495,11 @@ interprete comme un nom d'hote et `nginx -t` echoue.
   messages qui accusent le code applicatif, alors que seul le cache est perime. Reflexe apres toute
   modification de signature ou de `services.yaml` : `bin/console cache:clear --env=test`. C'est aussi
   ce qui peut faire passer une suite au vert sur un conteneur qui ne correspond plus au code.
-- **`getPreferredLanguage()` rend `null` sans en-tete `Accept-Language`.** `kernel.enabled_locales`
-  est vide dans ce service ; Gedmo refuse alors la locale vide et `LocaleListener` faisait repondre
+- **`getPreferredLanguage()` rend `null` sans en-tete `Accept-Language` si `kernel.enabled_locales`
+  est vide.** Gedmo refuse alors la locale vide et `LocaleListener` faisait repondre
   **500 a `GET /health`** — c'est-a-dire a tout appel `curl` et a toute sonde de supervision.
-  Le repli sur `app.default_locale` n'est pas cosmetique.
+  `translation.yaml` declare aujourd'hui `en` et `fr` ; le repli sur `app.default_locale` protege
+  d'un retour a la liste vide.
 
 - **`symfony/runtime` est obligatoire.** Sans lui, `FrameworkBundle::boot()` prend la branche
   `ErrorHandler::register(null, false)` et enregistre un gestionnaire d'exceptions global a chaque
@@ -614,6 +615,7 @@ Regles :
 | `infra.adapter.storage.wiring` | `tests/Infrastructure/Integration/Adapter/Storage` | non |
 | `infra.api-platform.encoder` | `tests/Infrastructure/Unit/ApiPlatform/Encoder` | non |
 | `infra.api-platform.serializer` | `tests/Infrastructure/Unit/ApiPlatform/Serializer` | non |
+| `infra.api-platform.state` | `tests/Infrastructure/Unit/ApiPlatform/State` | non |
 | `infra.persist` | `tests/Infrastructure/Integration/Persistence` | **oui** |
 | `infra.symfony.command` | `tests/Infrastructure/Unit/Symfony/Command` | non |
 | `infra.symfony.event_listener` | `tests/Infrastructure/Unit/Symfony/EventListener` | non |

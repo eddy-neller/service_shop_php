@@ -112,6 +112,12 @@ Règles :
 
 - Exceptions ciblées : une classe par cas métier (`ActivationLimitReachedException`,
   `CategoryTitleAlreadyUsedException`, …), message **métier** (pas technique).
+- **Message en anglais, littéral, traduit à la frontière.** Il sert de clé dans
+  `translations/exceptions.fr.yaml` : le détail de l'erreur arrive dans la langue de la requête.
+  Une valeur ne se colle pas au message (`sprintf`, concaténation) : elle se nomme dans le gabarit
+  et passe à part — `new self('The title must be at least %min% characters long.', parameters:
+  ['%min%' => $min])`. Tout nouveau message reçoit sa traduction ; `ExceptionTranslationsTest`
+  casse sinon.
 - **Le mapping HTTP n'est plus déclaré par classe.** Une nouvelle exception qui entre dans une catégorie
   `implements` simplement l'interface correspondante — **rien à toucher dans le yaml**. Seul un status hors
   catégorie (401/403/423/429…) reçoit une ligne explicite dans `config/packages/api_platform.yaml`, placée

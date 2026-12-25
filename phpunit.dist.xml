@@ -58,6 +58,9 @@
         <testsuite name="infra.api-platform.serializer">
             <directory>tests/Infrastructure/Unit/ApiPlatform/Serializer</directory>
         </testsuite>
+        <testsuite name="infra.api-platform.state">
+            <directory>tests/Infrastructure/Unit/ApiPlatform/State</directory>
+        </testsuite>
         <testsuite name="infra.persist">
             <directory>tests/Infrastructure/Integration/Persistence</directory>
         </testsuite>

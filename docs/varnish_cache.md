@@ -48,6 +48,13 @@ Les réponses avec `Authorization` ou `Cookie` sont systématiquement transmises
 stockées. Un `BAN` ne corrige pas une réponse déjà gardée par un navigateur : c'est la raison du
 `max-age=0` ci-dessus.
 
+## La langue
+
+Le `detail` d'une erreur suit `Accept-Language` ([`exception_handling.md`](exception_handling.md)), et
+Symfony ajoute donc cet en-tête au `Vary` de toutes les réponses. Varnish garde une copie par valeur
+distincte : le VCL la ramène à `fr` ou `en`, soit deux copies au plus. Une langue ajoutée à
+`config/packages/translation.yaml` s'ajoute aussi au VCL.
+
 ## La taille de `Cache-Tags`
 
 `Cache-Tags` liste l'IRI de **chaque élément** d'une collection, environ 80 octets chacun : à

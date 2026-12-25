@@ -758,15 +758,20 @@ final class ProductTest extends BaseTest
         yield 'Width above the maximum (2001x200)' => [self::PLACEHOLDERS['IMAGES']['TOO_WIDE'], $invalidDimensions];
         yield 'Height above the maximum (200x2001)' => [self::PLACEHOLDERS['IMAGES']['TOO_TALL'], $invalidDimensions];
         yield 'Both sides above the maximum (2400x1800)' => [self::PLACEHOLDERS['IMAGES']['TOO_LARGE'], $invalidDimensions];
+        yield 'GIF, in French' => [
+            self::PLACEHOLDERS['IMAGES']['GIF'],
+            'Veuillez envoyer une image valide (PNG, JPEG ou WebP) : « image/gif » reçu.',
+            'fr',
+        ];
     }
 
     #[DataProvider('provideUploadImageProductRejectedImage')]
-    public function testUploadImageProductRejectsImage(string $image, string $message): void
+    public function testUploadImageProductRejectsImage(string $image, string $message, ?string $language = null): void
     {
         $this->testException(
             Request::METHOD_POST,
             $this->iri . '/image',
-            $this->imageOptions($image),
+            $this->imageOptions($image, $language),
             [
                 'class' => ClientExceptionInterface::class,
                 'code' => Response::HTTP_UNPROCESSABLE_ENTITY,
@@ -873,11 +878,17 @@ final class ProductTest extends BaseTest
     /**
      * @return array<string, mixed>
      */
-    private function imageOptions(string $image): array
+    private function imageOptions(string $image, ?string $language = null): array
     {
+        $headers = ['Content-Type' => 'multipart/form-data'];
+
+        if (null !== $language) {
+            $headers['Accept-Language'] = $language;
+        }
+
         return [
             'auth_bearer' => self::PLACEHOLDERS['TOKENS']['ADMIN'],
-            'headers' => ['Content-Type' => 'multipart/form-data'],
+            'headers' => $headers,
             'extra' => ['files' => ['imageFile' => $image]],
         ];
     }

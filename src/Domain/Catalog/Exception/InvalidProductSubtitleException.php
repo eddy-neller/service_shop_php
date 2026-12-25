@@ -15,11 +15,11 @@ final class InvalidProductSubtitleException extends CatalogDomainException imple
 
     public static function tooShort(int $min): self
     {
-        return new self(sprintf('Product subtitle must be at least %d characters long.', $min));
+        return new self('Product subtitle must be at least %min% characters long.', parameters: ['%min%' => $min]);
     }
 
     public static function tooLong(int $max): self
     {
-        return new self(sprintf('Product subtitle must be at most %d characters long.', $max));
+        return new self('Product subtitle must be at most %max% characters long.', parameters: ['%max%' => $max]);
     }
 }

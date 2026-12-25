@@ -8,6 +8,6 @@ final class InvalidUuidException extends DomainException implements InvalidArgum
 {
     public static function forValue(string $label, string $value): self
     {
-        return new self(sprintf('Invalid %s: %s', $label, $value));
+        return new self('Invalid %label%: %value%', parameters: ['%label%' => $label, '%value%' => $value]);
     }
 }

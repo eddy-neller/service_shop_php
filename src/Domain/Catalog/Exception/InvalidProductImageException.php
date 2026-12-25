@@ -15,12 +15,12 @@ final class InvalidProductImageException extends CatalogDomainException implemen
 
     public static function invalidMimeType(string $mimeType): self
     {
-        return new self(sprintf('Invalid product image file type: %s.', $mimeType));
+        return new self('Invalid product image file type: %mimeType%.', parameters: ['%mimeType%' => $mimeType]);
     }
 
     public static function tooLarge(int $maxSize): self
     {
-        return new self(sprintf('Product image file exceeds the maximum allowed size (%d bytes).', $maxSize));
+        return new self('Product image file exceeds the maximum allowed size (%maxSize% bytes).', parameters: ['%maxSize%' => $maxSize]);
     }
 
     public static function unreadable(): self
@@ -30,10 +30,9 @@ final class InvalidProductImageException extends CatalogDomainException implemen
 
     public static function invalidDimensions(int $minDimension, int $maxDimension): self
     {
-        return new self(sprintf(
-            'Product image dimensions must be between %d and %d pixels.',
-            $minDimension,
-            $maxDimension,
-        ));
+        return new self(
+            'Product image dimensions must be between %minDimension% and %maxDimension% pixels.',
+            parameters: ['%minDimension%' => $minDimension, '%maxDimension%' => $maxDimension],
+        );
     }
 }

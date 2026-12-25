@@ -45,6 +45,16 @@ sub vcl_recv {
   }
 
   unset req.http.Forwarded;
+
+  # Les erreurs suivent `Accept-Language`, et Symfony l'annonce dans `Vary` : sans normalisation,
+  # chaque variante d'en-tete (`fr-FR,fr;q=0.9`, `fr,en;q=0.8`...) aurait sa propre copie du
+  # catalogue. On garde la premiere langue du service citee (`translation.yaml`), sinon l'anglais.
+  if (req.http.Accept-Language ~ "(?i)^(.*,)?[ ]*(en|fr)([-;, ].*)?$") {
+    set req.http.Accept-Language = std.tolower(
+      regsub(req.http.Accept-Language, "(?i)^(?:.*?,)?[ ]*(en|fr)(?:[-;, ].*)?$", "\1"));
+  } else {
+    set req.http.Accept-Language = "en";
+  }
 }
 
 sub vcl_hash {

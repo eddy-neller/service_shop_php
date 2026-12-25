@@ -71,6 +71,30 @@ le signalait, puisque aucun test n'envoyait de tel corps (corrigé le 2026-12-11
 Vérification : `make unit-suite s=api.catalog.product` et `s=api.catalog.category`, cas
 `Category as an object`, `Price not a number` et `Parent as an object`.
 
+## Langue du détail
+
+API Platform recopie le message de l'exception dans le `detail` de la réponse. Le message reste en
+anglais dans le code ; `TranslatedErrorProvider` (décorateur de `api_platform.state.error_provider`)
+le traduit dans la langue de la requête (`Accept-Language`, anglais par défaut) :
+
+- la **clé** est le gabarit du message (`DomainException::getMessageTemplate()`), dans le domaine
+  `exceptions` ;
+- ses **valeurs** viennent de `getMessageParameters()` : un message qui en porte les nomme
+  (`%min%`) et les passe à part, `new self('… %min% …', parameters: ['%min%' => $min])`. Avec un
+  `sprintf`, la clé changerait à chaque valeur et ne serait jamais trouvée ;
+- sans traduction, le message anglais reste.
+
+`ExceptionTranslationsTest` relève les messages des sources et casse quand l'un manque dans
+`translations/exceptions.fr.yaml`, quand une traduction ne sert plus, quand elle perd une valeur, ou
+quand un message est composé (`sprintf`, concaténation). Une erreur technique (500) n'est pas une
+`DomainException` : son détail n'est pas traduit.
+
+Un client affiche le `detail`, il ne le compare pas : ce texte change avec la langue et les
+corrections.
+
+Un fichier de traduction ajouté n'est vu qu'à la compilation du conteneur : après en avoir créé un,
+vider le cache (`bin/console cache:clear`, avec `--env=test` pour les tests).
+
 ## Ajouter une exception métier
 
 1. La placer sous `src/Domain/Catalog/.../Exception/` et la faire hériter de l'exception de bounded
@@ -79,7 +103,8 @@ Vérification : `make unit-suite s=api.catalog.product` et `s=api.catalog.catego
    `EntityNotFoundInterface` si l'une de ces catégories convient.
 3. Pour un statut réellement hors catégorie, ajouter une ligne explicite avant le fallback dans
    `exception_to_status`.
-4. Ajouter les tests Domain et fonctionnels de l'opération API concernée.
+4. Traduire son message dans `translations/exceptions.fr.yaml`.
+5. Ajouter les tests Domain et fonctionnels de l'opération API concernée.
 
 Exemple :
 

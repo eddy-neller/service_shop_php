@@ -15,11 +15,11 @@ final class InvalidProductTitleException extends CatalogDomainException implemen
 
     public static function tooShort(int $min): self
     {
-        return new self(sprintf('Product title must be at least %d characters long.', $min));
+        return new self('Product title must be at least %min% characters long.', parameters: ['%min%' => $min]);
     }
 
     public static function tooLong(int $max): self
     {
-        return new self(sprintf('Product title must be at most %d characters long.', $max));
+        return new self('Product title must be at most %max% characters long.', parameters: ['%max%' => $max]);
     }
 }
