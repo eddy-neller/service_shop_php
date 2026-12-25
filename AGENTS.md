@@ -626,6 +626,7 @@ Regles :
 | `pres.state.customer` | `tests/Presentation/Unit/State/Customer` | non |
 | `pres.state.ordering` | `tests/Presentation/Unit/State/Ordering` | non |
 | `pres.state.shared` | `tests/Presentation/Unit/State/Shared` | non |
+| `pres.translation` | `tests/Presentation/Unit/Translation` | non |
 | `api.catalog.category` | `tests/Presentation/Api/Catalog/CategoryTest.php` | **oui** |
 | `api.catalog.product` | `tests/Presentation/Api/Catalog/ProductTest.php` | **oui** |
 | `api.customer.customer` | `tests/Presentation/Api/Customer/CustomerTest.php` | **oui** |

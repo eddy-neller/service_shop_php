@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file source-language="en" target-language="fr" datatype="plaintext" original="file.ext">
+    <header>
+      <tool tool-id="symfony" tool-name="Symfony"/>
+    </header>
+    <body>
+      <!-- Messages des contraintes de src/Presentation (ValidationTranslationsTest). -->
+      <trans-unit id="shop.1e1696f" resname="Only disabling a customer is allowed.">
+        <source>Only disabling a customer is allowed.</source>
+        <target>Un client peut seulement être désactivé.</target>
+      </trans-unit>
+      <trans-unit id="shop.7c3a3dc" resname="The address must be at least {{ limit }} characters long.">
+        <source>The address must be at least {{ limit }} characters long.</source>
+        <target>L'adresse doit contenir au moins {{ limit }} caractères.</target>
+      </trans-unit>
+      <trans-unit id="shop.d422ba5" resname="The address must be at most {{ limit }} characters long.">
+        <source>The address must be at most {{ limit }} characters long.</source>
+        <target>L'adresse doit contenir au plus {{ limit }} caractères.</target>
+      </trans-unit>
+      <trans-unit id="shop.f058ceb" resname="The city must be at least {{ limit }} characters long.">
+        <source>The city must be at least {{ limit }} characters long.</source>
+        <target>La ville doit contenir au moins {{ limit }} caractères.</target>
+      </trans-unit>
+      <trans-unit id="shop.0fc04ff" resname="The city must be at most {{ limit }} characters long.">
+        <source>The city must be at most {{ limit }} characters long.</source>
+        <target>La ville doit contenir au plus {{ limit }} caractères.</target>
+      </trans-unit>
+      <trans-unit id="shop.f778d2a" resname="The company must be at least {{ limit }} characters long.">
+        <source>The company must be at least {{ limit }} characters long.</source>
+        <target>La société doit contenir au moins {{ limit }} caractères.</target>
+      </trans-unit>
+      <trans-unit id="shop.faf651f" resname="The company must be at most {{ limit }} characters long.">
+        <source>The company must be at most {{ limit }} characters long.</source>
+        <target>La société doit contenir au plus {{ limit }} caractères.</target>
+      </trans-unit>
+      <trans-unit id="shop.94d92cf" resname="The country must be at least {{ limit }} characters long.">
+        <source>The country must be at least {{ limit }} characters long.</source>
+        <target>Le pays doit contenir au moins {{ limit }} caractères.</target>
+      </trans-unit>
+      <trans-unit id="shop.725c9ad" resname="The country must be at most {{ limit }} characters long.">
+        <source>The country must be at most {{ limit }} characters long.</source>
+        <target>Le pays doit contenir au plus {{ limit }} caractères.</target>
+      </trans-unit>
+      <trans-unit id="shop.fbe2f69" resname="The description must be at least {{ limit }} characters long.">
+        <source>The description must be at least {{ limit }} characters long.</source>
+        <target>La description doit contenir au moins {{ limit }} caractères.</target>
+      </trans-unit>
+      <trans-unit id="shop.72a59ef" resname="The description must be at most {{ limit }} characters long.">
+        <source>The description must be at most {{ limit }} characters long.</source>
+        <target>La description doit contenir au plus {{ limit }} caractères.</target>
+      </trans-unit>
+      <trans-unit id="shop.2e22ac2" resname="The firstname must be at least {{ limit }} characters long.">
+        <source>The firstname must be at least {{ limit }} characters long.</source>
+        <target>Le prénom doit contenir au moins {{ limit }} caractères.</target>
+      </trans-unit>
+      <trans-unit id="shop.8d5d53e" resname="The firstname must be at most {{ limit }} characters long.">
+        <source>The firstname must be at most {{ limit }} characters long.</source>
+        <target>Le prénom doit contenir au plus {{ limit }} caractères.</target>
+      </trans-unit>
+      <trans-unit id="shop.bfd2f60" resname="The lastname must be at least {{ limit }} characters long.">
+        <source>The lastname must be at least {{ limit }} characters long.</source>
+        <target>Le nom doit contenir au moins {{ limit }} caractères.</target>
+      </trans-unit>
+      <trans-unit id="shop.dc7378b" resname="The lastname must be at most {{ limit }} characters long.">
+        <source>The lastname must be at most {{ limit }} characters long.</source>
+        <target>Le nom doit contenir au plus {{ limit }} caractères.</target>
+      </trans-unit>
+      <trans-unit id="shop.1aadb19" resname="The name must be at least {{ limit }} characters long.">
+        <source>The name must be at least {{ limit }} characters long.</source>
+        <target>Le nom de l'adresse doit contenir au moins {{ limit }} caractères.</target>
+      </trans-unit>
+      <trans-unit id="shop.42f8b00" resname="The name must be at most {{ limit }} characters long.">
+        <source>The name must be at most {{ limit }} characters long.</source>
+        <target>Le nom de l'adresse doit contenir au plus {{ limit }} caractères.</target>
+      </trans-unit>
+      <trans-unit id="shop.0919d4f" resname="The phone must be at least {{ limit }} characters long.">
+        <source>The phone must be at least {{ limit }} characters long.</source>
+        <target>Le téléphone doit contenir au moins {{ limit }} caractères.</target>
+      </trans-unit>
+      <trans-unit id="shop.e6c5e5a" resname="The phone must be at most {{ limit }} characters long.">
+        <source>The phone must be at most {{ limit }} characters long.</source>
+        <target>Le téléphone doit contenir au plus {{ limit }} caractères.</target>
+      </trans-unit>
+      <trans-unit id="shop.bc913fb" resname="The subtitle must be at least {{ limit }} characters long.">
+        <source>The subtitle must be at least {{ limit }} characters long.</source>
+        <target>Le sous-titre doit contenir au moins {{ limit }} caractères.</target>
+      </trans-unit>
+      <trans-unit id="shop.e67b69f" resname="The subtitle must be at most {{ limit }} characters long.">
+        <source>The subtitle must be at most {{ limit }} characters long.</source>
+        <target>Le sous-titre doit contenir au plus {{ limit }} caractères.</target>
+      </trans-unit>
+      <trans-unit id="shop.4847334" resname="The title must be at least {{ limit }} characters long.">
+        <source>The title must be at least {{ limit }} characters long.</source>
+        <target>Le titre doit contenir au moins {{ limit }} caractères.</target>
+      </trans-unit>
+      <trans-unit id="shop.eac4de6" resname="The title must be at most {{ limit }} characters long.">
+        <source>The title must be at most {{ limit }} characters long.</source>
+        <target>Le titre doit contenir au plus {{ limit }} caractères.</target>
+      </trans-unit>
+      <trans-unit id="shop.71ccb36" resname="The zipcode must be at least {{ limit }} characters long.">
+        <source>The zipcode must be at least {{ limit }} characters long.</source>
+        <target>Le code postal doit contenir au moins {{ limit }} caractères.</target>
+      </trans-unit>
+      <trans-unit id="shop.5a215c0" resname="The zipcode must be at most {{ limit }} characters long.">
+        <source>The zipcode must be at most {{ limit }} characters long.</source>
+        <target>Le code postal doit contenir au plus {{ limit }} caractères.</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

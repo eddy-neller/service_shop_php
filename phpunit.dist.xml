@@ -92,6 +92,9 @@
         <testsuite name="pres.state.shared">
             <directory>tests/Presentation/Unit/State/Shared</directory>
         </testsuite>
+        <testsuite name="pres.translation">
+            <directory>tests/Presentation/Unit/Translation</directory>
+        </testsuite>
 
         <testsuite name="api.catalog.category">
             <file>tests/Presentation/Api/Catalog/CategoryTest.php</file>

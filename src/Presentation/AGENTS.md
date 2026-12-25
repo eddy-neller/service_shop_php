@@ -72,6 +72,7 @@ src/Presentation/
 ## Validation & Sécurité
 
 - Validation dans les DTOs Presentation (`Assert\*`, validators custom) — côté HTTP uniquement, **pas de logique métier**.
+- Un message de contrainte écrit à la main (`message:`, `minMessage:`, `maxMessage:`…) est en anglais et reçoit sa traduction française dans `translations/validators.fr.xlf`, en `trans-unit` d'`id` `shop.…` : la violation arrive dans la langue de la requête. `ValidationTranslationsTest` casse sinon.
 - Les Value Objects Domain ne sont autorisés dans Presentation **que pour leurs constantes publiques** : rôles dans les expressions de sécurité, choix Symfony (`Assert\Choice`) ou valeurs par défaut API. Presentation ne construit, ne type ni ne transporte jamais une instance de VO Domain (`new`, `from*()`, propriété/paramètre/retour typé VO).
 - Les Inputs et les `Command`/`Query` restent scalaires (sauf exceptions transverses explicitement admises, comme `Pagination` et `FileInterface`) ; la conversion scalaire → VO et la validation des invariants métier se font dans le handler Application.
 - Sécurité : `security` / `security_post_denormalize` sur les opérations API Platform ; `Security` Symfony dans les Processors/Providers si besoin.
