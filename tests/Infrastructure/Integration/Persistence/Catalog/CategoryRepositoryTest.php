@@ -114,6 +114,19 @@ final class CategoryRepositoryTest extends MongoPersistenceTestCase
         self::assertSame(count($expected), $result['totalItems']);
     }
 
+    public function testListSearchesTheDescriptionWithinTheOtherFilters(): void
+    {
+        $root = $this->aCategory('Bagages', description: 'Étuis et housses');
+        $child = $this->aCategory('Sangles', $root->getId(), 'Pour les étuis');
+        $this->transactional->transactional(function () use ($root, $child): void {
+            $this->categories->save($root);
+            $this->categories->save($child);
+        });
+
+        self::assertSame(2, $this->categories->list(['q' => 'ETUIS'], [], 1, 10)['totalItems']);
+        self::assertSame(1, $this->categories->list(['q' => 'ETUIS', 'level' => '1'], [], 1, 10)['totalItems']);
+    }
+
     public function testFindTreeByIdBatchLoadsTheHasChildrenStateOfDirectChildren(): void
     {
         $root = $this->aCategory('Root');

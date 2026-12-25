@@ -86,16 +86,18 @@ final class ProductRepositoryTest extends MongoPersistenceTestCase
         self::assertSame(1, $res['totalItems']);
     }
 
-    public function testListSearchesTheTitleOnly(): void
+    public function testListSearchesTheTitleTheSubtitleAndTheDescription(): void
     {
         $this->saveCases();
 
         self::assertSame(['Étui rigide'], $this->titlesOf(['q' => 'etui']));
-        // Chaque produit a pour sous-titre « Sous-titre de … ».
-        self::assertSame([], $this->titlesOf(['q' => 'sous-titre']));
+        // Chaque produit a pour sous-titre « Sous-titre de … », et pour description « Description de … ».
+        self::assertSame(['Housse rigide', 'Housse souple'], $this->titlesOf(['q' => 'sous-titre de housse']));
+        self::assertSame(['Étui rigide'], $this->titlesOf(['q' => 'DESCRIPTION DE ETUI']));
+        self::assertSame([], $this->titlesOf(['q' => 'transport']));
     }
 
-    public function testTheTitleSearchAddsUpWithTheTitleFilter(): void
+    public function testTheSearchAddsUpWithTheTitleFilter(): void
     {
         $this->saveCases();
 

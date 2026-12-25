@@ -23,9 +23,9 @@ Le service ecoute sur **http://localhost:20910** (`service_identity` occupe 2090
 | Methode | Route | Acces | Role |
 |---|---|---|---|
 | GET | `/health` | public | prouve que le service vit **sans** la stack de `service_identity` |
-| GET | `/shop/categories`, `/shop/categories/{id}` | public | lecture, recherche `q` (titre), filtres `level`/`parent`/`root`, tri, pagination |
+| GET | `/shop/categories`, `/shop/categories/{id}` | public | lecture, recherche `q` (titre, description), filtres `level`/`parent`/`root`, tri, pagination |
 | POST / PATCH / DELETE | `/shop/categories…` | `ROLE_ADMIN` | ecriture |
-| GET | `/shop/products`, `/shop/products/{id}` | public | lecture, recherche `q` (titre), filtres `title`/`subtitle`/`description`/`category`, tri, pagination |
+| GET | `/shop/products`, `/shop/products/{id}` | public | lecture, recherche `q` (titre, sous-titre, description), filtres `title`/`subtitle`/`description`/`category`, tri, pagination |
 | POST / PATCH / DELETE | `/shop/products…` | `ROLE_ADMIN` | ecriture |
 | POST | `/shop/products/{id}/image` | `ROLE_ADMIN` | upload de l'image produit |
 

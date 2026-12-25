@@ -11,6 +11,7 @@ use App\Application\Ordering\Port\CartRepositoryInterface;
 use App\Application\Shared\Port\TransactionalInterface;
 use App\Domain\Catalog\Model\Category;
 use App\Domain\Catalog\Model\Product;
+use App\Domain\Catalog\ValueObject\CategoryDescription;
 use App\Domain\Catalog\ValueObject\CategoryId;
 use App\Domain\Catalog\ValueObject\CategoryTitle;
 use App\Domain\Catalog\ValueObject\ProductDescription;
@@ -84,7 +85,7 @@ abstract class MongoPersistenceTestCase extends KernelTestCase
         $this->resetDatabase();
     }
 
-    protected function aCategory(string $title, ?CategoryId $parentId = null): Category
+    protected function aCategory(string $title, ?CategoryId $parentId = null, ?string $description = null): Category
     {
         return Category::create(
             id: $this->categories->nextIdentity(),
@@ -92,6 +93,7 @@ abstract class MongoPersistenceTestCase extends KernelTestCase
             slug: Slug::fromString($this->slugify($title)),
             now: new DateTimeImmutable(),
             parentId: $parentId,
+            description: null === $description ? null : CategoryDescription::fromString($description),
         );
     }
 

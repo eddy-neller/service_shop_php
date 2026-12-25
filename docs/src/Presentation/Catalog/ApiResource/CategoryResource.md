@@ -55,7 +55,7 @@ Le provider recupere les filtres bruts dans `$context['filters']`, normalise les
 
 | Parametre | Role |
 | --- | --- |
-| `q` | recherche dans le titre, sans casse ni accents obligatoires |
+| `q` | recherche dans le titre et la description, sans casse ni accents obligatoires |
 | `level` | filtre sur le niveau calcule de la categorie |
 | `parent` | filtre par identifiant UUID du parent |
 | `root` | `true` pour ne retourner que les categories sans parent |
