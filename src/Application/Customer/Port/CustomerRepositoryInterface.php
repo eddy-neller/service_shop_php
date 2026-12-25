@@ -38,8 +38,6 @@ interface CustomerRepositoryInterface
 
     public function save(Customer $customer): void;
 
-    public function delete(Customer $customer): void;
-
     public function findById(CustomerId $id): ?Customer;
 
     public function findByUserAccountId(UserAccountId $userAccountId): ?Customer;

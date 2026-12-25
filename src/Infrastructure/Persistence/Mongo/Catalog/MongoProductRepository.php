@@ -190,10 +190,6 @@ final readonly class MongoProductRepository implements ProductRepositoryInterfac
             ->findBy(['id' => ['$in' => $ids]]);
 
         foreach ($found as $document) {
-            if (!$document instanceof CategoryDocument) {
-                continue;
-            }
-
             // `hasChildren` a false : une categorie affichee en resume dans une liste de
             // produits n'expose pas son arborescence. Interroger la collection par
             // categorie ferait N requetes pour une information non serialisee ici.

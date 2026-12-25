@@ -74,16 +74,6 @@ final readonly class MongoCustomerRepository implements CustomerRepositoryInterf
         $this->documentManager->persist($document);
     }
 
-    public function delete(DomainCustomer $customer): void
-    {
-        $document = $this->findDocument($customer->getId());
-        if (null === $document) {
-            return;
-        }
-
-        $this->documentManager->remove($document);
-    }
-
     public function findById(CustomerId $id): ?DomainCustomer
     {
         $document = $this->findDocument($id);

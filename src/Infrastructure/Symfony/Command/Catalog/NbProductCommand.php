@@ -43,10 +43,6 @@ final class NbProductCommand extends Command
         $productCollection = $this->documentManager->getDocumentCollection(ProductDocument::class);
 
         foreach ($this->documentManager->getRepository(CategoryDocument::class)->findAll() as $category) {
-            if (!$category instanceof CategoryDocument) {
-                continue;
-            }
-
             if ($output->isVerbose()) {
                 $io->section('[CATEGORY] : ' . $category->title);
             }
