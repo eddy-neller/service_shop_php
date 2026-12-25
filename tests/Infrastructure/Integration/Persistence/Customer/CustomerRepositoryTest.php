@@ -200,6 +200,62 @@ final class CustomerRepositoryTest extends MongoPersistenceTestCase
         ));
     }
 
+    /**
+     * Un client cree sans compte se relit sans compte : `null` ne doit pas atteindre
+     * `UserAccountId`, qui le refuserait.
+     */
+    public function testACustomerWithoutAUserAccountSurvivesTheRoundTrip(): void
+    {
+        $customer = Customer::create($this->customers->nextIdentity(), new DateTimeImmutable('2025-01-01 10:00:00'));
+        $this->transactional->transactional(function () use ($customer): void {
+            $this->customers->save($customer);
+        });
+        $this->documentManager->clear();
+
+        $reloaded = $this->customers->findById($customer->getId());
+
+        self::assertNotNull($reloaded);
+        self::assertNull($reloaded->getUserAccountId());
+    }
+
+    /**
+     * Le tri par `username` a disparu avec le compte, parti dans un autre service : il est ignore,
+     * et les tris suivants s'appliquent.
+     */
+    public function testListFiltersTheUserAccountAndIgnoresAnUnknownSortField(): void
+    {
+        $accountId = UserAccountId::fromString('550e8400-e29b-41d4-a716-446655440011');
+        $older = Customer::create($this->customers->nextIdentity(), new DateTimeImmutable('2025-01-01 10:00:00'), $accountId);
+        $newer = Customer::create($this->customers->nextIdentity(), new DateTimeImmutable('2025-01-02 10:00:00'));
+        $this->transactional->transactional(function () use ($older, $newer): void {
+            $this->customers->save($older);
+            $this->customers->save($newer);
+        });
+
+        self::assertSame(
+            [$newer->getId()->toString(), $older->getId()->toString()],
+            $this->listedIds([], ['username' => 'asc', 'createdAt' => 'desc']),
+        );
+        self::assertSame(
+            [$older->getId()->toString()],
+            $this->listedIds(['userAccountId' => ' ' . $accountId->toString() . ' '], []),
+        );
+    }
+
+    /**
+     * @param array<string, mixed>  $filters
+     * @param array<string, string> $orderBy
+     *
+     * @return list<string>
+     */
+    private function listedIds(array $filters, array $orderBy): array
+    {
+        return array_map(
+            static fn (Customer $customer): string => $customer->getId()->toString(),
+            $this->customers->list($filters, $orderBy, 1, 10)['items'],
+        );
+    }
+
     private function aCustomer(): Customer
     {
         return Customer::create(

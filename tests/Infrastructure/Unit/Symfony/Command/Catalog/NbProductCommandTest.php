@@ -50,6 +50,17 @@ final class NbProductCommandTest extends TestCase
         self::assertStringContainsString('sans écriture (debug)', $tester->getDisplay());
     }
 
+    public function testDebugOutputShowsTheCountsOfACorrectCategory(): void
+    {
+        $tester = $this->getCommandTesterForScenario(5, 5, debug: true);
+        $tester->execute([], ['verbosity' => OutputInterface::VERBOSITY_DEBUG]);
+
+        $output = $tester->getDisplay();
+        self::assertStringContainsString('NB Items registered : 5', $output);
+        self::assertStringContainsString('NB Items found : 5', $output);
+        self::assertStringContainsString('Aucune modification effectuée.', $output);
+    }
+
     private function getCommandTesterForScenario(
         int $currentCount,
         int $actualCount,

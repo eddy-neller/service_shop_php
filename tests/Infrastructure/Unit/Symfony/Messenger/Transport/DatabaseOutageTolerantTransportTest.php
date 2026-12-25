@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Infrastructure\Unit\Symfony\Messenger\Transport;
 
 use App\Infrastructure\Symfony\Messenger\Transport\DatabaseOutageTolerantTransport;
+use LogicException;
 use MongoDB\Driver\Exception\AuthenticationException;
 use MongoDB\Driver\Exception\ConnectionException;
 use MongoDB\Driver\Exception\ConnectionTimeoutException;
@@ -19,6 +20,7 @@ use PHPUnit\Framework\TestCase;
 use stdClass;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Messenger\Envelope;
+use Symfony\Component\Messenger\Transport\TransportInterface;
 use Throwable;
 
 final class DatabaseOutageTolerantTransportTest extends TestCase
@@ -174,6 +176,28 @@ final class DatabaseOutageTolerantTransportTest extends TestCase
         self::assertSame(3, $transport->getMessageCount());
         self::assertSame([$envelope], $transport->all(10));
         self::assertSame($envelope, $transport->find('42'));
+    }
+
+    /**
+     * Un transport decore qui ne sait ni compter ses messages ni les lister : le
+     * decorateur le dit au lieu de rendre un faux zero ou une liste vide, qui feraient croire a une
+     * file vide. La commande echoue alors avec le nom du transport en cause.
+     */
+    public function testItRefusesACapabilityTheDecoratedTransportLacks(): void
+    {
+        $transport = new DatabaseOutageTolerantTransport($this->createStub(TransportInterface::class), $this->clock, $this->logger);
+
+        try {
+            $transport->getMessageCount();
+            self::fail('getMessageCount() should refuse a transport that cannot count.');
+        } catch (LogicException $exception) {
+            self::assertStringContainsString('cannot count its messages', $exception->getMessage());
+        }
+
+        $this->expectException(LogicException::class);
+        $this->expectExceptionMessage('cannot list its messages');
+
+        $transport->find('42');
     }
 
     private function secondsWaited(): int

@@ -1,17 +1,1 @@
-{
-    "src/Infrastructure/Adapter/Storage/Catalog/S3ProductImageStorage.php": 1,
-    "src/Infrastructure/Persistence/Mongo/Catalog/MongoCategoryRepository.php": 3,
-    "src/Infrastructure/Persistence/Mongo/Catalog/MongoProductRepository.php": 6,
-    "src/Infrastructure/Persistence/Mongo/Customer/CustomerMapper.php": 1,
-    "src/Infrastructure/Persistence/Mongo/Customer/MongoCustomerRepository.php": 2,
-    "src/Infrastructure/Persistence/Mongo/Outbox/DomainEventOutbox.php": 12,
-    "src/Infrastructure/Symfony/Command/Catalog/NbProductCommand.php": 5,
-    "src/Infrastructure/Symfony/EventListener/LastModifiedListener.php": 7,
-    "src/Infrastructure/Symfony/Messenger/Failure/KeepFailedReplayInFailureTransportListener.php": 1,
-    "src/Infrastructure/Symfony/Messenger/Transport/BrokerOutageTolerantTransport.php": 2,
-    "src/Infrastructure/Symfony/Messenger/Transport/BusOutageTolerantTransport.php": 1,
-    "src/Infrastructure/Symfony/Messenger/Transport/DatabaseOutageTolerantTransport.php": 2,
-    "src/Infrastructure/Symfony/Messenger/Transport/MongoOutboxTransport.php": 13,
-    "src/Infrastructure/Symfony/Messenger/Transport/MongoOutboxTransportFactory.php": 1,
-    "src/Infrastructure/Symfony/Security/JwtAuthenticatedUser.php": 1
-}
+{}

@@ -9,6 +9,7 @@ use AsyncAws\Core\Exception\Http\NetworkException;
 use AsyncAws\Core\Result;
 use AsyncAws\Core\Test\ResultMockFactory;
 use Generator;
+use LogicException;
 use Monolog\Handler\TestHandler;
 use Monolog\Level;
 use Monolog\Logger;
@@ -26,6 +27,7 @@ use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\Exception\MessageDecodingFailedException;
 use Symfony\Component\Messenger\Exception\TransportException;
 use Symfony\Component\Messenger\Transport\Serialization\SerializerInterface;
+use Symfony\Component\Messenger\Transport\TransportInterface;
 use Throwable;
 
 final class BusOutageTolerantTransportTest extends TestCase
@@ -256,6 +258,20 @@ final class BusOutageTolerantTransportTest extends TestCase
         $transport->close();
         self::assertSame(3, $transport->getMessageCount());
         $transport->reset();
+    }
+
+    /**
+     * Un transport decore qui ne sait pas compter ses messages : le decorateur le dit au lieu de
+     * rendre un faux zero, qui ferait croire a une file vide.
+     */
+    public function testItRefusesToCountWhenTheDecoratedTransportCannot(): void
+    {
+        $transport = new BusOutageTolerantTransport($this->createStub(TransportInterface::class), $this->clock, $this->logger);
+
+        $this->expectException(LogicException::class);
+        $this->expectExceptionMessage('cannot count its messages');
+
+        $transport->getMessageCount();
     }
 
     private function secondsWaited(): int

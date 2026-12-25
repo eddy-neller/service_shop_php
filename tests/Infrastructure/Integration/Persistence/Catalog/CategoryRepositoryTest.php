@@ -127,6 +127,50 @@ final class CategoryRepositoryTest extends MongoPersistenceTestCase
         self::assertSame(1, $this->categories->list(['q' => 'ETUIS', 'level' => '1'], [], 1, 10)['totalItems']);
     }
 
+    public function testListFiltersTheDirectChildrenOfAParentAndIgnoresAnUnknownSortField(): void
+    {
+        $root = $this->aCategory('Root');
+        $first = $this->aCategory('Amplis', $root->getId());
+        $second = $this->aCategory('Basses', $root->getId());
+        $this->transactional->transactional(function () use ($root, $first, $second): void {
+            $this->categories->save($root);
+            $this->categories->save($first);
+            $this->categories->save($second);
+            $this->categories->save($this->aCategory('Grandchild', $first->getId()));
+        });
+
+        $children = $this->categories->list(
+            ['parent' => $root->getId()->toString()],
+            ['path' => 'asc', 'title' => 'desc'],
+            1,
+            10,
+        );
+
+        self::assertSame(['Basses', 'Amplis'], array_map(
+            static fn (Category $category): string => $category->getTitle()->toString(),
+            $children['items'],
+        ));
+    }
+
+    /**
+     * Deux suppressions simultanees : la seconde ne trouve plus rien, et ne doit pas echouer.
+     */
+    public function testDeleteIgnoresACategoryAlreadyDeleted(): void
+    {
+        $category = $this->aCategory('Amplis');
+        $this->transactional->transactional(function () use ($category): void {
+            $this->categories->save($category);
+        });
+
+        for ($attempt = 0; $attempt < 2; ++$attempt) {
+            $this->transactional->transactional(function () use ($category): void {
+                $this->categories->delete($category);
+            });
+        }
+
+        self::assertNull($this->categories->findById($category->getId()));
+    }
+
     public function testFindTreeByIdBatchLoadsTheHasChildrenStateOfDirectChildren(): void
     {
         $root = $this->aCategory('Root');

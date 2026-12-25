@@ -616,6 +616,7 @@ Regles :
 | `infra.api-platform.serializer` | `tests/Infrastructure/Unit/ApiPlatform/Serializer` | non |
 | `infra.persist` | `tests/Infrastructure/Integration/Persistence` | **oui** |
 | `infra.symfony.command` | `tests/Infrastructure/Unit/Symfony/Command` | non |
+| `infra.symfony.event_listener` | `tests/Infrastructure/Unit/Symfony/EventListener` | non |
 | `infra.symfony.messenger` | `tests/Infrastructure/Unit/Symfony/Messenger` | non |
 | `infra.symfony.messenger.wiring` | `tests/Infrastructure/Integration/Symfony/Messenger` | non |
 | `infra.symfony.security` | `tests/Infrastructure/Unit/Symfony/Security` | non |

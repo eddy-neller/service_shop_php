@@ -66,6 +66,11 @@ final readonly class JwtAuthenticatedUser implements JWTUserInterface
         return $this->roles;
     }
 
+    /**
+     * Imposée par `UserInterface`, vide, et jamais appelée : `#[Deprecated]` dit à Symfony de s'en passer.
+     *
+     * @codeCoverageIgnore
+     */
     #[Deprecated]
     public function eraseCredentials(): void
     {

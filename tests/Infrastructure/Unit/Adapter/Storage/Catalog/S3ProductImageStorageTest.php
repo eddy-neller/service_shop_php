@@ -91,6 +91,16 @@ final class S3ProductImageStorageTest extends TestCase
         $this->storage([$this->error(403, 'AccessDenied')])->store($this->file('image/png'));
     }
 
+    public function testStoreFailsWithoutCallingS3WhenTheFileIsGone(): void
+    {
+        unlink($this->source);
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('Unable to read product image before storing it.');
+
+        $this->storage([])->store($this->file('image/png'));
+    }
+
     public function testUploadKeepsTheGivenName(): void
     {
         $fileName = str_repeat('a', 32) . '.jpg';

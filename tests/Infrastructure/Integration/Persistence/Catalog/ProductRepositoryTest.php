@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Infrastructure\Integration\Persistence\Catalog;
 
 use App\Tests\Infrastructure\Integration\Persistence\MongoPersistenceTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Verification du repository MongoDB.
@@ -105,6 +106,75 @@ final class ProductRepositoryTest extends MongoPersistenceTestCase
         self::assertSame([], $this->titlesOf(['title' => 'souple', 'q' => 'etui']));
     }
 
+    /**
+     * Un filtre de categorie illisible n'exclut rien : il est ignore, comme un filtre absent.
+     */
+    #[DataProvider('unreadableCategoryFilter')]
+    public function testAnUnreadableCategoryFilterIsIgnored(mixed $filter): void
+    {
+        $this->saveCases();
+
+        self::assertCount(3, $this->titlesOf(['category' => $filter]));
+    }
+
+    /**
+     * @return iterable<string, array{mixed}>
+     */
+    public static function unreadableCategoryFilter(): iterable
+    {
+        yield 'a blank text' => ['  '];
+        yield 'not an identifier' => ['guitares'];
+        yield 'an IRI without identifier' => ['/shop/categories'];
+        yield 'a list' => [['guitares']];
+    }
+
+    /**
+     * `category.title` reste declare dans l'API, mais la categorie vit dans une autre collection : ce
+     * tri est ignore, et les suivants s'appliquent.
+     */
+    public function testListIgnoresASortItCannotApply(): void
+    {
+        $this->saveCases();
+
+        self::assertSame(
+            ['Étui rigide', 'Housse souple', 'Housse rigide'],
+            $this->titlesOf([], ['category.title' => 'asc', 'title' => 'desc']),
+        );
+    }
+
+    /**
+     * L'API expose une categorie non nullable : un produit dont la categorie a disparu est ecarte de
+     * la liste, au lieu de la faire tomber en entier.
+     */
+    public function testListLeavesOutAProductWhoseCategoryIsMissing(): void
+    {
+        $this->saveCases();
+        $this->transactional->transactional(function (): void {
+            $this->products->save($this->aProduct('Orphelin', $this->categories->nextIdentity()));
+        });
+
+        self::assertSame(['Housse rigide', 'Housse souple', 'Étui rigide'], $this->titlesOf([]));
+    }
+
+    /**
+     * Deux suppressions simultanees : la seconde ne trouve plus rien, et ne doit pas echouer.
+     */
+    public function testDeleteIgnoresAProductAlreadyDeleted(): void
+    {
+        $product = $this->aProduct('Stratocaster', $this->categories->nextIdentity());
+        $this->transactional->transactional(function () use ($product): void {
+            $this->products->save($product);
+        });
+
+        for ($attempt = 0; $attempt < 2; ++$attempt) {
+            $this->transactional->transactional(function () use ($product): void {
+                $this->products->delete($product);
+            });
+        }
+
+        self::assertNull($this->products->findById($product->getId()));
+    }
+
     private function saveCases(): void
     {
         $cases = $this->aCategory('Transport');
@@ -118,15 +188,16 @@ final class ProductRepositoryTest extends MongoPersistenceTestCase
     }
 
     /**
-     * @param array<string, mixed> $filters
+     * @param array<string, mixed>  $filters
+     * @param array<string, string> $orderBy
      *
      * @return list<string>
      */
-    private function titlesOf(array $filters): array
+    private function titlesOf(array $filters, array $orderBy = ['title' => 'ASC']): array
     {
         return array_map(
             static fn (array $item): string => $item['product']->getTitle()->toString(),
-            $this->products->list($filters, ['title' => 'ASC'], 1, 10)['items'],
+            $this->products->list($filters, $orderBy, 1, 10)['items'],
         );
     }
 

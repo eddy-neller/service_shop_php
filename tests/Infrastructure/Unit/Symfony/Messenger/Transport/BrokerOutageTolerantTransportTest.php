@@ -9,6 +9,7 @@ use AMQPException;
 use AMQPQueueException;
 use App\Infrastructure\Symfony\Messenger\Transport\BrokerOutageTolerantTransport;
 use Generator;
+use LogicException;
 use Monolog\Handler\TestHandler;
 use Monolog\Level;
 use Monolog\Logger;
@@ -22,6 +23,7 @@ use Symfony\Component\Messenger\Bridge\Amqp\Transport\AmqpTransport;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\Exception\MessageDecodingFailedException;
 use Symfony\Component\Messenger\Exception\TransportException;
+use Symfony\Component\Messenger\Transport\TransportInterface;
 use Throwable;
 
 final class BrokerOutageTolerantTransportTest extends TestCase
@@ -201,6 +203,28 @@ final class BrokerOutageTolerantTransportTest extends TestCase
         $transport->setup();
         $transport->close();
         self::assertSame(3, $transport->getMessageCount());
+    }
+
+    /**
+     * Un transport decore qui ne sait ni compter ses messages ni lire une file nommee : le
+     * decorateur le dit au lieu de rendre un faux zero ou une liste vide, qui feraient croire a une
+     * file vide. La commande echoue alors avec le nom du transport en cause.
+     */
+    public function testItRefusesACapabilityTheDecoratedTransportLacks(): void
+    {
+        $transport = new BrokerOutageTolerantTransport($this->createStub(TransportInterface::class), $this->clock, $this->logger);
+
+        try {
+            $transport->getMessageCount();
+            self::fail('getMessageCount() should refuse a transport that cannot count.');
+        } catch (LogicException $exception) {
+            self::assertStringContainsString('cannot count its messages', $exception->getMessage());
+        }
+
+        $this->expectException(LogicException::class);
+        $this->expectExceptionMessage('cannot receive from named queues');
+
+        $transport->getFromQueues(['messages']);
     }
 
     private function secondsWaited(): int

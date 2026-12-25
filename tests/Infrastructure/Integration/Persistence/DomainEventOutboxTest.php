@@ -10,11 +10,18 @@ use App\Domain\Catalog\Event\Product\ProductCreatedEvent;
 use App\Domain\Catalog\Model\Category;
 use App\Infrastructure\Symfony\Messenger\Transport\MongoOutboxReceivedStamp;
 use DateTimeImmutable;
+use MongoDB\BSON\ObjectId;
 use MongoDB\BSON\UTCDateTime;
 use RuntimeException;
+use stdClass;
 use Symfony\Component\Messenger\Envelope;
+use Symfony\Component\Messenger\Exception\LogicException;
+use Symfony\Component\Messenger\Exception\MessageDecodingFailedException;
 use Symfony\Component\Messenger\Stamp\BusNameStamp;
 use Symfony\Component\Messenger\Stamp\DelayStamp;
+use Symfony\Component\Messenger\Stamp\TransportMessageIdStamp;
+use Symfony\Component\Messenger\Transport\Receiver\ListableReceiverInterface;
+use Symfony\Component\Messenger\Transport\Receiver\MessageCountAwareInterface;
 use Symfony\Component\Messenger\Transport\TransportInterface;
 use Throwable;
 
@@ -214,6 +221,24 @@ final class DomainEventOutboxTest extends MongoPersistenceTestCase
         );
     }
 
+    /**
+     * Le chemin de `messenger:failed:retry` : renvoye sans delai, le message est servi tout de suite.
+     */
+    public function testASendWithoutDelayIsEligibleAtOnce(): void
+    {
+        $event = new ProductCreatedEvent(
+            $this->products->nextIdentity(),
+            $this->categories->nextIdentity(),
+            new DateTimeImmutable(),
+        );
+
+        $this->transport->send(new Envelope($event));
+
+        $envelopes = iterator_to_array($this->transport->get());
+        $this->assertCount(1, $envelopes);
+        $this->assertEquals($event, $envelopes[0]->getMessage());
+    }
+
     public function testADelayedSendIsNotEligibleBeforeItsTime(): void
     {
         $event = new ProductCreatedEvent(
@@ -232,6 +257,80 @@ final class DomainEventOutboxTest extends MongoPersistenceTestCase
             iterator_to_array($this->transport->get()),
             'Un message differe a ete servi avant son echeance : le retry perdrait son delai.',
         );
+    }
+
+    /**
+     * Le rejet efface aussi la ligne : la copie vers la file d'echec est deja faite, et la garder
+     * ferait redelivrer le message a chaque `redeliver_timeout`.
+     */
+    public function testRejectRemovesTheMessageFromTheOutbox(): void
+    {
+        $this->publishAlone($this->aCategory('Capodastres'));
+
+        $envelopes = iterator_to_array($this->transport->get());
+        $this->assertCount(1, $envelopes);
+
+        $this->transport->reject($envelopes[0]);
+
+        $this->assertSame(0, $this->countOutbox());
+    }
+
+    public function testAMessageThatWasNotReceivedFromTheOutboxCannotBeAcknowledged(): void
+    {
+        $this->publishAlone($this->aCategory('Pupitres'));
+
+        try {
+            $this->transport->ack(new Envelope(new stdClass()));
+            self::fail('Un message sans identifiant de ligne ne peut pas etre acquitte.');
+        } catch (LogicException $exception) {
+            $this->assertStringContainsString('MongoOutboxReceivedStamp', $exception->getMessage());
+        }
+
+        $this->assertSame(1, $this->countOutbox());
+    }
+
+    /**
+     * Un corps illisible ne se repare pas en le rejouant : il part de la file, et l'erreur remonte.
+     */
+    public function testAnUndecodableMessageIsRemovedAndReported(): void
+    {
+        $this->publishAlone($this->aCategory('Housses'));
+        $this->database()->selectCollection(self::OUTBOX)->updateMany([], ['$set' => ['body' => 'illisible']]);
+
+        try {
+            iterator_to_array($this->transport->get());
+            self::fail('Un corps illisible doit remonter.');
+        } catch (MessageDecodingFailedException) {
+            $this->assertSame(0, $this->countOutbox());
+        }
+    }
+
+    /**
+     * Ce que lisent `messenger:stats` et `messenger:failed:show` : la file se compte, se parcourt et
+     * se consulte sans rien reserver, donc sans rien retirer au worker.
+     */
+    public function testTheOutboxCanBeCountedListedAndReadWithoutClaimingAnything(): void
+    {
+        $this->publishAlone($this->aCategory('Accordeurs'));
+        $this->publishAlone($this->aCategory('Metronomes'));
+
+        $transport = $this->transport;
+        $this->assertInstanceOf(MessageCountAwareInterface::class, $transport);
+        $this->assertInstanceOf(ListableReceiverInterface::class, $transport);
+
+        $this->assertSame(2, $transport->getMessageCount());
+
+        $listed = iterator_to_array($transport->all(), false);
+        $this->assertCount(2, $listed);
+        $this->assertCount(1, iterator_to_array($transport->all(1), false));
+
+        $id = $listed[1]->last(TransportMessageIdStamp::class)?->getId();
+        $this->assertIsString($id);
+        $this->assertEquals($listed[1]->getMessage(), $transport->find($id)?->getMessage());
+        $this->assertNull($transport->find((string) new ObjectId()));
+        $this->assertNull($transport->find(42));
+
+        $this->assertCount(1, iterator_to_array($transport->get()), 'La consultation a reserve un message.');
     }
 
     private function publishAlone(Category $category): void
