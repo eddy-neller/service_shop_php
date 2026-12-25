@@ -28,9 +28,17 @@ class CategoryFixtures extends Fixture implements FixtureGroupInterface
 
     public const int NB_LEVEL_4 = 16;
 
+    private const array DESCRIPTIONS = [
+        'Les créations de {{name}}, imaginées et fabriquées à {{city}}.',
+        'Une sélection de vêtements et d’accessoires choisie par {{name}}.',
+        'Des pièces chaudes et confortables pour affronter l’hiver, expédiées depuis {{city}}.',
+        'Les essentiels du quotidien : des matières naturelles et des coupes simples.',
+        'Une maison fondée à {{city}} par {{name}}, connue pour ses finitions soignées.',
+    ];
+
     public function load(ObjectManager $manager): void
     {
-        $faker = Factory::create();
+        $faker = Factory::create('fr_FR');
         $usedSlugs = [];
 
         /** @var list<CategoryDocument> $parents */
@@ -74,7 +82,7 @@ class CategoryFixtures extends Fixture implements FixtureGroupInterface
         $category = new CategoryDocument();
         $category->id = Uuid::uuid4()->toString();
         $category->title = $title;
-        $category->description = $faker->text();
+        $category->description = $faker->parse($faker->randomElement(self::DESCRIPTIONS));
         $category->slug = $this->uniqueSlug($title, $usedSlugs);
         $category->parent = $parent;
         $category->nbProduct = 0;

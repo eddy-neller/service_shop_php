@@ -22,6 +22,34 @@ class ProductFixtures extends Fixture implements DependentFixtureInterface, Fixt
 
     public const int NB_PRODUCT = 1000;
 
+    /**
+     * Visuel de reference => vetement qu'il montre et matieres possibles : le titre d'un produit
+     * genere decrit ainsi son image.
+     */
+    private const array GARMENTS = [
+        'bonnet1.jpg' => ['Bonnet', ['en laine', 'en cachemire', 'en maille torsadée', 'en polaire']],
+        'bonnet2.jpg' => ['Bonnet', ['en laine', 'en cachemire', 'en maille torsadée', 'en polaire']],
+        'echarpe1.jpg' => ['Écharpe', ['en laine', 'en cachemire', 'en soie', 'en alpaga']],
+        'echarpe2.jpg' => ['Écharpe', ['en laine', 'en cachemire', 'en soie', 'en alpaga']],
+        'manteau1.jpg' => ['Manteau', ['en laine', 'en tweed', 'en velours', 'en laine bouillie']],
+        'manteau2.jpg' => ['Manteau', ['en laine', 'en tweed', 'en velours', 'en laine bouillie']],
+        'tshirt1.jpg' => ['T-shirt', ['en coton', 'en coton bio', 'en lin', 'en jersey']],
+        'tshirt2.jpg' => ['T-shirt', ['en coton', 'en coton bio', 'en lin', 'en jersey']],
+    ];
+
+    /** Couleurs invariables : elles s'accordent avec tous les vetements. */
+    private const array COLORS = ['anthracite', 'bleu marine', 'bordeaux', 'crème', 'émeraude', 'ivoire', 'kaki', 'marron', 'moutarde', 'turquoise'];
+
+    private const array SUBTITLES = [
+        'Confection artisanale à {{city}}',
+        'Un modèle dessiné par {{name}}',
+        'Une création de la maison {{lastName}}',
+        'Série limitée, en vente à {{city}}',
+        'La pièce que {{firstName}} ne quitte plus',
+        'Une coupe intemporelle, à porter toute la saison',
+        'Des finitions soignées et une matière qui dure',
+    ];
+
     public function __construct(
         #[Autowire(param: 'kernel.project_dir')]
         private readonly string $projectDir,
@@ -31,19 +59,23 @@ class ProductFixtures extends Fixture implements DependentFixtureInterface, Fixt
 
     public function load(ObjectManager $manager): void
     {
-        $faker = Factory::create();
+        $faker = Factory::create('fr_FR');
         $usedSlugs = [];
 
         $products = $this->seedProducts();
         $sourceImageNames = array_column($products, 'sourceImageName');
 
         for ($i = count($products); $i < self::NB_PRODUCT; ++$i) {
+            $sourceImageName = $sourceImageNames[array_rand($sourceImageNames)];
+            [$garment, $materials] = self::GARMENTS[$sourceImageName];
+
             $products[] = [
-                'title' => $faker->unique()->sentence(3),
-                'subtitle' => $faker->sentence($faker->numberBetween(3, 6)),
+                // Ex. « Manteau Juliette en laine bordeaux » : le prenom, retire en cas de doublon, rend le titre unique.
+                'title' => $faker->unique()->parse(sprintf('%s {{firstName}} %s %s', $garment, $faker->randomElement($materials), $faker->randomElement(self::COLORS))),
+                'subtitle' => $faker->parse($faker->randomElement(self::SUBTITLES)),
                 // Le prix est stocke en centimes, comme la valeur portee par `Money`.
                 'price' => $faker->numberBetween(500, 10000),
-                'sourceImageName' => $sourceImageNames[array_rand($sourceImageNames)],
+                'sourceImageName' => $sourceImageName,
             ];
         }
 
@@ -98,6 +130,9 @@ class ProductFixtures extends Fixture implements DependentFixtureInterface, Fixt
         $this->publishSeedImages($products);
     }
 
+    /**
+     * @return list<array{title: string, subtitle: string, price: int, sourceImageName: key-of<self::GARMENTS>}>
+     */
     private function seedProducts(): array
     {
         return [
